@@ -324,7 +324,7 @@ UNI 代币虽然 Uniswap 年收入数亿美元，但代币持有者分不到一�
 
 ### 通缩代币
 
-- ETH（EIP-1559）：每笔交易烧掉 base fee，网络繁忙时 ETH 是净通缩的
+- ETH（EIP-1559）：每笔交易烧掉 base fee，网络繁忙时 ETH 是净通缩的（base fee 是什么、怎么随拥堵调节，见[《Gas：链上一切行为的价格标签》](https://lucifer.ren/blog/2026/10/30/web3-gas/ "Gas：链上一切行为的价格标签")）
 - BNB：季度利润回购销毁
 - LUNA（崩盘前）：铸造 UST 时销毁 LUNA
 
@@ -465,3 +465,10 @@ Tokenomics 不是玄学，是数学。记住这个公式：
 3. **最后看捕获**：协议赚钱但代币不受益 = 持有代币没有意义
 
 好的 Tokenomics 不能让垃圾项目变好，但差的 Tokenomics 可以让好项目的代币变垃圾。选代币，先选经济模型。
+
+## 相关阅读
+
+- [《稳定币机制全解：从 USDT 到 UST 崩盘的启示》](https://lucifer.ren/blog/2026/05/02/web3-stablecoin/ "稳定币机制全解：从 USDT 到 UST 崩盘的启示")：文中"LUNA 铸销"的完整崩盘复盘
+- [《Web3 金融的基石 - Swap 和 Staking》](https://lucifer.ren/blog/2025/03/28/web3-swap-staking/ "Web3 金融的基石 - Swap 和 Staking")：质押减少流通供应的机制细节
+- [《Web3 中的授权与撤销授权》](https://lucifer.ren/blog/2025/04/02/web3-approve/ "Web3 中的授权与撤销授权")：ERC-20 代币的授权机制
+- [《自己动手制作 Web3 代币估值表》](https://lucifer.ren/blog/2025/09/16/web3-value-center/ "自己动手制作 Web3 代币估值表")：把本文的框架落成可执行的估值工具

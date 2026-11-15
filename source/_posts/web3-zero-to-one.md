@@ -1075,3 +1075,29 @@ if __name__ == '__main__':
 在本文中，我们学习了如何使用 Python 实现一个简单的区块链。我们实现了区块链、区块、交易、智能合约、节点等核心概念。我们还实现了挖矿、交易验证、节点同步等功能。最后，我们介绍了如何使用 Flask 实现一个简单的区块链网络。
 
 后面我们可以继续完善区块链，比如实现更复杂的智能合约、共识算法、隐私保护等功能。希望这篇文章对你有所帮助，欢迎留言讨论。
+
+## 系列导航
+
+本文是"从零开始学 Web3"系列的起点，后续文章都建立在本文的签名、交易、区块这些概念之上，推荐按序阅读：
+
+1. [《Web3 的入口 - 区块链钱包》](https://lucifer.ren/blog/2025/02/16/web3-wallet/ "Web3 的入口 - 区块链钱包")：私钥、助记词、Dapp 与钱包的交互
+2. [《更加安全的区块链钱包：MPC 钱包》](https://lucifer.ren/blog/2025/03/05/web3-mpc/ "更加安全的区块链钱包：MPC 钱包")：多签、秘密共享、冷热钱包
+3. [《从零实现区块链 - 侧链与L2》](https://lucifer.ren/blog/2025/02/29/web3-l2-from-zero/ "从零实现区块链 - 侧链与L2")：扩容、Rollup、跨链桥
+4. [《Web3 中的授权与撤销授权》](https://lucifer.ren/blog/2025/04/02/web3-approve/ "Web3 中的授权与撤销授权")：approve、Permit、EIP-7702
+5. [《Web3 金融的基石 - Swap 和 Staking》](https://lucifer.ren/blog/2025/03/28/web3-swap-staking/ "Web3 金融的基石 - Swap 和 Staking")：AMM、滑点、质押
+6. [《探索 DeFi 借贷与收益率交易的无限潜力》](https://lucifer.ren/blog/2025/08/14/web3-defi/ "探索 DeFi 借贷与收益率交易的无限潜力")：AAVE、清算、Pendle
+7. [《代币经济学：如何判断一个代币值不值得买》](https://lucifer.ren/blog/2026/05/03/web3-tokenomics/ "代币经济学：如何判断一个代币值不值得买")：供应、需求、价值捕获
+8. [《稳定币机制全解：从 USDT 到 UST 崩盘的启示》](https://lucifer.ren/blog/2026/05/02/web3-stablecoin/ "稳定币机制全解：从 USDT 到 UST 崩盘的启示")
+9. [《永续合约：无到期日的杠杆交易是如何运作的》](https://lucifer.ren/blog/2026/05/12/web3-perpetual/ "永续合约：无到期日的杠杆交易是如何运作的")
+10. [《Web3 的 Anti MEV：深入剖析"夹"与反制之道》](https://lucifer.ren/blog/2025/07/06/web3-mev/)
+11. [《Gas：链上一切行为的价格标签》](https://lucifer.ren/blog/2026/10/30/web3-gas/ "Gas：链上一切行为的价格标签")：手续费、EIP-1559 与燃烧
+12. [《钱包开发（续）：助记词、HD 派生与地址的来龙去脉》](https://lucifer.ren/blog/2026/11/01/web3-wallet-dev/ "钱包开发（续）：助记词、HD 派生与地址的来龙去脉")：私钥、助记词到地址的完整推导
+13. [《账户抽象：把 EOA 升级成智能合约账户》](https://lucifer.ren/blog/2026/11/11/web3-account-abstraction/ "账户抽象：把 EOA 升级成智能合约账户")：4337、7702 与社交恢复
+14. [《预言机：DeFi 里的价格到底是从哪来的？》](https://lucifer.ren/blog/2026/11/03/web3-oracle/ "预言机：DeFi 里的价格到底是从哪来的？")：喂价、TWAP 与预言机操纵
+15. [《无常损失：当 LP 到底亏不亏，把账算清楚》](https://lucifer.ren/blog/2026/11/05/web3-impermanent-loss/ "无常损失：当 LP 到底亏不亏，把账算清楚")：LP 的盈亏账本
+16. [《MEV 的另一半：合并后的出块拍卖》](https://lucifer.ren/blog/2026/11/13/web3-mev-supply-chain/ "MEV 的另一半：合并后的出块拍卖")：PBS 与 MEV-Boost，出块权怎么变成一场拍卖
+17. [《DAO：没有老板的公司，以及它怎么被一秒钟搬空》](https://lucifer.ren/blog/2026/11/12/web3-dao/ "DAO：没有老板的公司，以及它怎么被一秒钟搬空")：治理机制与闪电贷攻击
+18. [《上新币之前，先做这五项检查：Rug Pull 与貔貅盘识别》](https://lucifer.ren/blog/2026/11/08/web3-rug-pull/ "上新币之前，先做这五项检查：Rug Pull 与貔貅盘识别")：买币前的快速体检
+19. [《合约安全审计入门：读不懂 Solidity，也能看懂审计报告》](https://lucifer.ren/blog/2026/11/10/web3-security-audit/ "合约安全审计入门：读不懂 Solidity，也能看懂审计报告")：审计流程与报告阅读
+20. [《夏普比率：怎么判断一个策略是真好还是运气好》](https://lucifer.ren/blog/2026/11/07/web3-strategy-metrics/ "夏普比率：怎么判断一个策略是真好还是运气好")：策略绩效评估（量化/理财向）
+21. [《blob：你的 L2 转账为什么只要几分钱》](https://lucifer.ren/blog/2026/11/14/web3-blob/ "blob：你的 L2 转账为什么只要几分钱")：数据车厢、独立费用市场与 L2 的 DA 之债

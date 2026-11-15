@@ -231,7 +231,7 @@ class Wallet:
     def get_address(self):
         if not self.private_key:
             raise Exception('No private key')
-            sk = SigningKey.from_string(bytes.fromhex(self.private_key), curve=SECP256k1)
+        sk = SigningKey.from_string(bytes.fromhex(self.private_key), curve=SECP256k1)
         return sk.verifying_key.to_string().hex()
 
 
@@ -247,7 +247,7 @@ class Wallet:
         message = str(transaction).encode('utf-8')
         signature = sk.sign(message).hex()
         return signature
-# 1. 钱包测初始化
+# 1. 钱包侧初始化
 wallet = Wallet(private_key='your private key')
 
 # 2. Dapp 调用 get_address 方法获取地址
@@ -274,19 +274,21 @@ print(signature)
 
 ```py
 class SolanaWallet:
+    # 注意：Solana 使用 ed25519 签名算法（EVM 链是 secp256k1），交易数据的组装方式也不同。
+    # 这里重点看接口结构，签名部分是示意，真实代码一般用 pynacl / solders 等库的 ed25519 实现
     def __init__(self, private_key=None):
         self.private_key = private_key
+
     def get_address(self):
         if not self.private_key:
             raise Exception('No private key')
-            sk = SigningKey.from_string(bytes.fromhex(self.private_key), curve=SECP256k1)
-            return sk.verifying_key.to_string().hex()
+        sk = Ed25519SigningKey.from_seed(bytes.fromhex(self.private_key))  # ed25519，非 secp256k1
+        return sk.get_public_key_hex()
+
     def sign_transaction(self, sender, receiver, amount):
         if not self.private_key:
             raise Exception('No private key')
-        sk = SigningKey.from_string(bytes.fromhex(self.private_key), curve=SECP256k1)
-        transaction = {
-           'sender': sender,
+        sk = Ed25519SigningKey.from_seed(bytes.fromhex(self.private_key))
         transaction = {
            'sender': sender,
            'receiver': receiver,
@@ -296,7 +298,8 @@ class SolanaWallet:
         signature = sk.sign(message).hex()
         return signature
 
-class Wallet:
+class MultiChainWallet:
+    # BitcoinWallet / EthereumWallet 的实现方式与前面单链版本相同（EVM 系算法一致），此处省略
     def __init__(self, private_key=None):
         self.private_key = private_key
         self.wallets = {
@@ -307,28 +310,29 @@ class Wallet:
     def get_address(self, chain):
         if not self.private_key:
             raise Exception('No private key')
-            return self.wallets[chain].get_address()
+        return self.wallets[chain].get_address()
     def sign_transaction(self, chain, sender, receiver, amount):
         if not self.private_key:
             raise Exception('No private key')
         return self.wallets[chain].sign_transaction(sender, receiver, amount)
-1. 钱包测初始化
-wallet = Wallet(private_key='your private key')
+
+# 钱包侧初始化
+wallet = MultiChainWallet(private_key='your private key')
 ```
 
-在这种情况下，JS 测只需要简单转化一下即可。
+在这种情况下，JS 端只需要简单转化一下即可。
 
 ```js
 window.solana = {
   connect: () => {
     // 2. Dapp 调用 get_address 方法获取地址
     address = wallet.get_address("SOL"); // 这里 wallet 可以通过 rpc 调用到 python 端的 wallet
-    print(address);
+    console.log(address);
   },
   signTransaction: (sender, receiver, amount) => {
     // 3. Dapp 调用 sign_transaction 方法签名交易
     signature = wallet.sign_transaction("SOL", "sender", "receiver", 100);
-    print(signature);
+    console.log(signature);
   },
 };
 
@@ -339,11 +343,13 @@ window.ethereum = {
 
 值得一提的是不同的链签名数据组装很可能是不同的。比如某条链要求前几个字节存 sender，某条链要求前几个字节存 receiver，某条链要求前几个字节存 amount 等等。因此需要钱包根据链的不同，来组装不同的签名数据。另外签名的算法不同链也不一样，比如某条链要求用 ed25519 签名，某条链要求用 secp256k1 签名等等。这些都需要钱包开发者根据链的不同，来定制化接入。
 
-关于钱包开发的细节我还没有讲，如果大家感兴趣，可以留言。如果留言人数多，我会写一篇专门介绍钱包开发的文章（私钥保存与多链支持）。
+文末埋的这个坑已经填上：钱包开发的细节（私钥从哪来、助记词怎么一步步变成地址、HD 派生路径怎么读、多链同助记词的原理），见续篇[《钱包开发（续）：助记词、HD 派生与地址的来龙去脉》](https://lucifer.ren/blog/2026/11/01/web3-wallet-dev/ "钱包开发（续）：助记词、HD 派生与地址的来龙去脉")。
 
 ## 扩展
 
 本文只讲了相对简单的助记词钱包。实际上，还有一种更为先进的叫做 MPC 钱包，即 multi-party computation 钱包。MPC 钱包可以让多个分片一起参与签名，从而提高安全性。MPC 钱包的实现原理是基于多方计算，比如多方一起计算出签名，然后再把结果聚合起来。你的钱包会被分为三个分片，只有拥有两个及以上的分片签名的结果才算有效。一般来说，一个分片保存在用户本地，另外一个保存在托管的钱包 App，第三个上传到云端，比如 iCloud。这样一来，即使你的私钥泄漏给了黑客，由于黑客只有一片私钥，也无法通过你的签名来控制资产。
+
+MPC 的完整原理（多签对比、Shamir 秘密共享、冷热钱包、Bybit 被黑事件复盘），我后来专门写了一篇：[《更加安全的区块链钱包：MPC 钱包》](https://lucifer.ren/blog/2025/03/05/web3-mpc/ "更加安全的区块链钱包：MPC 钱包")，推荐阅读。
 
 ## 总结
 

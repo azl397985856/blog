@@ -32,6 +32,7 @@ ACP 的核心是“松耦合”架构：代理通过中央模拟器（Simulator�
 
 ```python
 import json
+import time
 import random
 from typing import Dict, Any
 
@@ -103,7 +104,7 @@ print("ACP + ZKP demo complete: Privacy-preserving coordination.")
 Farmer sends to Executor: {"type": "airdrop", "project": "DeFiXYZ", "task": "claim_tokens", "reward": "1000 tokens", "zk_proof": {"challenge": 6, "commitment_r": 4, "response": 5}}
 Executor receives from Farmer (ZKP valid): {"type": "airdrop", "project": "DeFiXYZ", "task": "claim_tokens", "reward": "1000 tokens"}
 Executor sends to Farmer: {"status": "accepted", "execution_time": 1765082971.9062245, "zk_proof": {"challenge": 1, "commitment_r": 4, "response": 11}}
-Farmer receives from Farmer (ZKP valid): {"status": "accepted", "execution_time": 1765082971.9062245}
+Farmer receives from Executor (ZKP valid): {"status": "accepted", "execution_time": 1765082971.9062245}
 ACP + ZKP demo complete: Privacy-preserving coordination.
 ```
 
@@ -408,3 +409,8 @@ ACP farming simulation complete.
 ## 结语
 
 ACP 结合 ZKP 标志着 AI-Web3 协作的成熟路径，从手动撸毛转向智能系统。开发者可从本文代码起步，探索链上集成。未来，标准化将进一步降低门槛，推动代理经济。
+
+## 相关阅读
+
+- [《Web3 的入口 - 区块链钱包》](https://lucifer.ren/blog/2025/02/16/web3-wallet/ "Web3 的入口 - 区块链钱包")与[《更加安全的区块链钱包：MPC 钱包》](https://lucifer.ren/blog/2025/03/05/web3-mpc/ "更加安全的区块链钱包：MPC 钱包")：代理批量操作钱包前的私钥基础
+- [《代币经济学：如何判断一个代币值不值得买》](https://lucifer.ren/blog/2026/05/03/web3-tokenomics/ "代币经济学：如何判断一个代币值不值得买")：空投代币拿在手里之后，如何判断该不该留

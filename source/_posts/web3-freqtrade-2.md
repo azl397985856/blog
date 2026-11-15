@@ -7,7 +7,7 @@ date: 2026-07-20
 ---
 大家好，我是 Lucifer，又来聊聊 Web3 的那些有趣事儿了。今天咱们来聊聊 Freqtrade。
 
-上一篇我们从零搭好了 Freqtrade，写了个最简单的 SMA 交叉策略。很多人跑完回测后跟我说：“这策略也太简单了，实盘根本扛不住。”
+上一篇[《Freqtrade 量化风暴》](https://lucifer.ren/blog/2025/10/01/web3-freqtrade/ "Freqtrade 量化风暴")我们从零搭好了 Freqtrade，写了个最简单的 SMA 交叉策略。很多人跑完回测后跟我说：“这策略也太简单了，实盘根本扛不住。”
 
 说得对。那篇是入门用的“Hello World”。真正能活下来的策略，从来不是依赖某一个“神级指标”，而是把一堆看起来不怎么样的弱信号，用正确的方式组合起来。
 
@@ -108,12 +108,17 @@ class MultiSignalScore(IStrategy):
     timeframe = '15m'
     can_short = False
 
+    # minimal_roi 是一张“止盈表”："0": 0.035 表示刚开仓时收益达到 3.5% 就止盈；
+    # "40": 0.02 表示持仓满 40 分钟后阈值放宽到 2%；持仓越久，止盈要求越宽松
     minimal_roi = {
         "0": 0.035,
         "40": 0.02,
         "90": 0.01
     }
     stoploss = -0.055
+    # 移动止盈三件套：盈利达到 offset（2.2%）后启动移动止盈，
+    # 此后从最高点回撤 1.2% 就自动平仓锁定利润；
+    # trailing_only_offset_is_reached=True 表示没到 offset 前不启用移动止盈（只看 stoploss）
     trailing_stop = True
     trailing_stop_positive = 0.012
     trailing_stop_positive_offset = 0.022
@@ -142,6 +147,7 @@ class MultiSignalScore(IStrategy):
         dataframe['bb_upper'] = bollinger['upper']
 
         # 趋势强度 + 成交量
+        # ADX（平均趋向指数）：衡量趋势强度，>20 通常认为处于趋势行情，<20 视为震荡
         dataframe['adx'] = ta.ADX(dataframe)
         dataframe['volume_sma'] = ta.SMA(dataframe, timeperiod=20, price='volume')
 

@@ -57,3 +57,8 @@ categories:
 ---
 
 本文是「一年四件事」系列第 2 篇。总览与月度轮换课表：[一年四件事：我的月度轮换计划（总览）](https://lucifer.ren/blog/2026/10/26/life-rotation-plan/)
+
+## 相关阅读
+
+- [《如何阅读财报：从入门到进阶指南》](https://lucifer.ren/blog/2025/11/03/how-to-read-financial-report/ "如何阅读财报：从入门到进阶指南")：个股纪律周"报表变脸"的前置技能
+- [《How To Make Monney》](https://lucifer.ren/blog/2024/03/10/make-money/ "How To Make Monney")：更早的理财总纲——α/β、基金科普、资产配置 60/30/10

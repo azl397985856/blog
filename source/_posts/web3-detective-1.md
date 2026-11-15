@@ -264,7 +264,7 @@ positions = query_positions(POOL_ADDRESS)
 - 池子地址可通过 Uniswap 界面或 Etherscan 获取。
 
 **注意**：
-- 需要熟悉 Uniswap V3 的 tick 机制，将 tick 转换为价格（可参考 Uniswap 文档）。
+- 需要熟悉 Uniswap V3 的 tick 机制，将 tick 转换为价格（集中流动性与区间的原理见[《当下流动性池分析》](https://lucifer.ren/blog/2025/12/31/web3-lp-2025/ "当下流动性池分析")，也可参考 Uniswap 文档）。
 - 鲸鱼可能在多个池子分散流动性，需监控多个交易对。
 
 ---
@@ -283,11 +283,11 @@ positions = query_positions(POOL_ADDRESS)
 ### 注意事项
 - **数据实时性**：Mempool 和订单簿数据变化快，需使用 WebSocket 或高频轮询。
 - **隐私与分散**：鲸鱼可能使用多地址或混淆工具（如 Tornado Cash），需结合社区线索（如 X 上的 @Whale_Alert）验证。
-- **风险规避**：警惕“貔貅盘”或假挂单陷阱，检查合约代码（通过 Etherscan）确保安全。
+- **风险规避**：警惕“貔貅盘”或假挂单陷阱，检查合约代码（通过 Etherscan）确保安全（五项买前检查清单见[《上新币之前，先做这五项检查：Rug Pull 与貔貅盘识别》](https://lucifer.ren/blog/2026/11/08/web3-rug-pull/ "上新币之前，先做这五项检查：Rug Pull 与貔貅盘识别")）。
 - **成本考量**：高级工具（如 Nansen、Blocknative）需付费，评估需求后再订阅。
 
 ### 进阶建议
-- 结合 **Flashbots** 分析 MEV 交易，捕捉鲸鱼的复杂挂单策略。
+- 结合 **Flashbots** 分析 MEV 交易，捕捉鲸鱼的复杂挂单策略（MEV 的“夹”与反制见[《Web3 的 Anti MEV：深入剖析“夹”与反制之道》](https://lucifer.ren/blog/2025/07/06/web3-mev/ "Web3 的 Anti MEV：深入剖析“夹”与反制之道")）。
 - 使用 **0x API** 查询链下订单簿，获取更多 DEX 的未成交挂单。
 - 关注 X 平台和 Telegram 群组（如 @NewsCoinSpace），获取鲸鱼地址和市场动态。
 

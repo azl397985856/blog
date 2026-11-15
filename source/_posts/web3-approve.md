@@ -10,7 +10,7 @@ web3 是一个非常流行的概念，它的基础是区块链技术。区块链
 
 网上关于区块链的资料非常多，但是从零开始构建的资料却很少。熟悉我的朋友应该知道，我经常从零实现一些东西帮助我理解，比如从零实现 git，从零实现 webpack 打包器，从零实现一个框架等等。
 
-本文就是继上一篇 [《从零开始构建区块链》](https://lucifer.ren/blog/2024/11/22/web3-zero-to-one/ "《从零开始构建区块链》") 的文章，讲述**什么是 Web3 中的授权与撤销授权**，以及如何用 Python3 模拟其过程。
+本文延续 [《从零开始构建区块链》](https://lucifer.ren/blog/2024/11/22/web3-zero-to-one/ "《从零开始构建区块链》")中的签名与验签基础，讲述**什么是 Web3 中的授权与撤销授权**，以及如何用 Python3 模拟其过程。
 
 <!-- more -->
 
@@ -82,9 +82,9 @@ else:
 运行这段代码，你会看到类似下面的输出：
 
 ```
-私钥: 0x1a2b3c4d5e6f7g8h9i0j1k2l3m4n5o6p7q8r9s0t1u2v3w4x5y6z7a8b9c0d1e2
+私钥: 0x1a2b3c4d5e6f7890fedcba9876543210abcdef1234567890abcdef1234567890
 公钥地址: 0xAbCdEf1234567890aBcDeF1234567890aBcDeF12
-签名: 0xabcdef1234567890abcdef1234567890abcdef1234567890abcdef12345678901b2c3d4e5f6g7h8i9j0k1l2m3n4o5p6q7r8s9t0u1v2w3x4y5z6a7b8c9d0e1f2
+签名: 0xa1b2c3d4e5f60718293a4b5c6d7e8f90a1b2c3d4e5f60718293a4b5c6d7e8f90b1c2d3e4f5061728394a5b6c7d8e9fa0b1c2d3e4f5061728394a5b6c7d8e9fa01b
 签名验证成功，用户授权有效！
 ```
 
@@ -98,7 +98,7 @@ else:
 
 ## Swap 与 Approve
 
-如果你使用过 Web3 的去中心化交易所（DEX），比如 Uniswap 或 PancakeSwap，你可能会注意到，在进行代币交换（Swap）之前，通常需要先进行一次“授权”（Approve）操作。钱包会弹出一个界面，要求你签名并设置一个金额（可以是具体数值，也可以选择“无上限”）。这是怎么回事？它和我们上面讲的授权有什么联系？更进一步，有人会问：既然 Swap 时也要签名，能否跳过授权直接进行 Swap？如果授权有风险，如何撤销？还有人提到 EIP-7702 可以实现单次交易临时执行智能合约，这又是什么原理？
+如果你使用过 Web3 的去中心化交易所（DEX），比如 Uniswap 或 PancakeSwap，你可能会注意到，在进行代币交换（Swap）之前，通常需要先进行一次“授权”（Approve）操作。钱包会弹出一个界面，要求你签名并设置一个金额（可以是具体数值，也可以选择“无上限”）。这是怎么回事？它和我们上面讲的授权有什么联系？更进一步，有人会问：既然 Swap 时也要签名，能否跳过授权直接进行 Swap？如果授权有风险，如何撤销？还有人提到 EIP-7702 可以让 EOA 获得智能合约的执行能力，这又是什么原理？
 
 ### Swap 授权的原理
 
@@ -111,6 +111,8 @@ else:
 ### 模拟代码：授权代币转移
 
 让我们用 Python3 模拟一个简化的授权过程。这里假设我们有一个 ERC-20 代币合约，授权某个地址（模拟 DEX 合约）转移代币。
+
+先说明一点：真实的 `approve` 是一笔**交易**，执行后授权额度会被写入代币合约的 `allowance` 记录里；而下面为了突出"证明身份与意图"这一层，我们用签名消息来模拟整个授权动作。真正"纯签名、不用发交易"就能完成授权的是后面会提到的 EIP-2612 Permit，两条路径不要混淆。
 
 ```python
 from eth_account import Account
@@ -126,7 +128,7 @@ contract_address = "0x1234567890abcdef1234567890abcdef12345678"  # 模拟 DEX �
 approved_amount = "100"  # 假设授权 100 个代币
 # approved_amount = "115792089237316195423570985008687907853269984665640564039457584007913129639935"  # 无上限
 
-# 构造授权消息（简化版，实际中是交易数据）
+# 构造授权消息（教学简化：真实的 approve 是一笔写入合约 allowance 记录的交易，不是签名消息）
 approve_message = f"授权 {contract_address} 转移 {approved_amount} 代币"
 signed_approve = Account.sign_message(
     {"message": approve_message},
@@ -152,7 +154,7 @@ else:
 
 ```
 用户地址: 0xAbCdEf1234567890aBcDeF1234567890aBcDeF12
-授权签名: 0xabcdef1234567890abcdef1234567890abcdef1234567890abcdef12345678901b2c3d4e5f6g7h8i9j0k1l2m3n4o5p6q7r8s9t0u1v2w3x4y5z6a7b8c9d0e1f2
+授权签名: 0xa1b2c3d4e5f60718293a4b5c6d7e8f90a1b2c3d4e5f60718293a4b5c6d7e8f90b1c2d3e4f5061728394a5b6c7d8e9fa0b1c2d3e4f5061728394a5b6c7d8e9fa01b
 授权验证成功，0x1234567890abcdef1234567890abcdef12345678 可转移 100 代币！
 ```
 
@@ -200,29 +202,31 @@ else:
 - 撤销需要支付 Gas 费用。
 - 可用工具（如 Revoke.cash）简化操作，检查并撤销不必要的授权。
 
-## EIP-7702：单次交易临时执行智能合约
+## EIP-7702：一笔交易让 EOA 获得智能合约能力
 
-EIP-7702 提供了一种全新的授权方式，避免了传统 `approve` 的永久性授权问题。它允许用户在单次交易中临时让外部账户（EOA）执行智能合约逻辑，完成后恢复原状。这一提案由 Vitalik Buterin 等核心开发者提出，旨在提升账户抽象（Account Abstraction）的灵活性和安全性。
+EIP-7702 提供了一种全新的授权方式，避免了传统 `approve` 的永久性授权问题。它允许外部账户（EOA，即普通私钥账户）通过签名，把"执行智能合约逻辑"的能力委托给自己：交易执行期间，EOA 可以像合约一样行事。这一提案由 Vitalik Buterin 等核心开发者提出，已于 2025 年 5 月随以太坊 Pectra 升级上线主网，旨在提升账户抽象（Account Abstraction）的灵活性和安全性。
+
+需要特别注意的是：EIP-7702 的委托关系在交易结束后**并不会自动消失**——EOA 会一直保留一个"委托标记"（指向委托合约的指针），直到你再次发起一笔 7702 交易把委托改掉或清空。这一点和很多文章说的"临时执行、用完即恢复"不一样，也是评估 7702 安全性时最容易被忽略的地方。
 
 ### EIP-7702 规范细节
-根据 EIP-7702 的草案（EIP-7702: Set EOA account code），其核心机制包括：
+根据 EIP-7702 规范（EIP-7702: Set EOA account code），其核心机制包括：
 1. **新交易类型**：引入一种新的交易类型（类型 `0x04`），包含以下字段：
    - `chain_id`：指定交易适用的链 ID（可选，设为 0 表示跨链有效）。
    - `contract_code`：临时赋予 EOA 的智能合约代码（或指向代码的地址）。
    - `signature`：用户对交易的签名，用于验证身份。
    - `nonce`：EOA 的交易计数器，防止重放攻击。
-2. **临时执行**：
-   - 交易执行时，EOA 的代码被设置为 `contract_code`，在本次交易中执行指定逻辑。
-   - 交易完成后，EOA 的代码被清空，恢复为普通账户状态。
+2. **委托执行**：
+   - 签名授权生效后，EOA 的代码被设置为一个指向 `contract_code` 的委托标记，此后 EOA 就可以执行合约逻辑。
+   - 交易结束后，这个委托标记**会保留**：EOA 持续表现为一个合约账户，直到用户再次发起 7702 交易更换或清除委托。也就是说，"授权+Swap 在一笔交易里完成"没错，但"执行完就恢复原状"是不准确的。
 3. **设计目标**：
-   - **单次性**：授权仅在当前交易有效，避免长期风险。
+   - **批量与原子性**：授权、Swap 等多步操作可以在一笔交易内原子完成，一步出错整体回滚；省掉了单独 approve 的那笔 Gas。但委托关系本身是持久的（见上）。
    - **兼容性**：与 ERC-4337（账户抽象标准）兼容，无需引入新操作码。
    - **灵活性**：支持批量操作（如授权+Swap）或自定义逻辑。
 
 ### 应用场景
 假设你想用 100 USDT 换 ETH：
 - 传统方式：先 Approve 授权 DEX 转移 100 USDT，再签名 Swap 交易。
-- EIP-7702：签名一笔交易，临时让 EOA 执行“授权 100 USDT 并调用 DEX Swap”的逻辑，完成后权限自动消失。
+- EIP-7702：签名一笔交易，让 EOA 委托执行“授权 100 USDT 并调用 DEX Swap”的逻辑。授权动作随这笔交易一次性完成，但委托关系仍会保留在 EOA 上，若不再需要，应再发一笔 7702 交易清除。
 
 ### 模拟代码：EIP-7702 实现
 以下是基于 EIP-7702 规范的 Python 模拟实现。我们假设一个简单的场景：用户通过 EIP-7702 交易临时授权并执行 Swap。
@@ -248,7 +252,7 @@ eip7702_tx = {
 
 # 构造 EIP-7702 消息
 message = f"chain_id: {eip7702_tx['chain_id']}, nonce: {eip7702_tx['nonce']}, code: {eip7702_tx['contract_code']}, data: {eip7702_tx['call_data']}"
-encoded_message = encode_defunct(text=message)  # 转换为 EIP-712 兼容格式
+encoded_message = encode_defunct(text=message)  # 以 EIP-191 个人消息格式编码
 
 # 用户签名
 signed_tx = Account.sign_message(encoded_message, private_key=user_private_key)
@@ -261,28 +265,28 @@ recovered_address = Account.recover_message(encoded_message, signature=signed_tx
 if recovered_address == user_address:
     print(f"签名验证成功，临时执行合约代码...")
     print(f"模拟执行: {dex_address} 转移 100 USDT 并 Swap 为 ETH")
-    print("交易完成，EOA 恢复原状")
+    print("交易完成，委托标记仍在 EOA 上（此处模拟从简）")
 else:
     print("签名验证失败！")
 
 # 输出示例
 """
 用户地址: 0xAbCdEf1234567890aBcDeF1234567890aBcDeF12
-EIP-7702 交易签名: 0xabcdef1234567890abcdef1234567890abcdef1234567890abcdef12345678901b2c3d4e5f6g7h8i9j0k1l2m3n4o5p6q7r8s9t0u1v2w3x4y5z6a7b8c9d0e1f2
+EIP-7702 交易签名: 0xa1b2c3d4e5f60718293a4b5c6d7e8f90a1b2c3d4e5f60718293a4b5c6d7e8f90b1c2d3e4f5061728394a5b6c7d8e9fa0b1c2d3e4f5061728394a5b6c7d8e9fa01b
 签名验证成功，临时执行合约代码...
 模拟执行: 0x1234567890abcdef1234567890abcdef12345678 转移 100 USDT 并 Swap 为 ETH
-交易完成，EOA 恢复原状
+交易完成，委托标记仍在 EOA 上（此处模拟从简）
 """
 ```
 
 ### 代码解析
 - **交易构造**：`eip7702_tx` 包含 EIP-7702 所需字段。`contract_code` 是简化的字节码，实际中可能是指向已有合约的地址。
-- **消息编码**：使用 `encode_defunct` 将消息转换为以太坊签名标准格式。
-- **签名与验证**：用户签名交易，节点验证后临时执行代码，完成后清空。
+- **消息编码**：使用 `encode_defunct` 将消息转换为 EIP-191 个人消息格式（注意这不是 EIP-712 结构化签名；真实的 7702 交易是对交易数据本身签名）。
+- **签名与验证**：用户签名交易，节点验证后设置委托并执行合约逻辑。
 - **模拟执行**：这里仅打印操作，实际中会调用 DEX 合约的 Swap 函数。
 
 ### 优势
-- **安全性**：权限仅限单次交易。
+- **安全性**：签名一次即可完成全部操作，避免了长期挂着的 approve 额度；但委托关系是持久的，钱包应对 7702 签名给出明确提示，用户也应留意自己 EOA 上是否残留委托。
 - **效率**：一步完成授权和 Swap。
 - **未来兼容性**：支持账户抽象发展。
 
@@ -294,4 +298,11 @@ Web3 的授权机制是去中心化世界的基石，它将权力从中心化的
 通过 Python3 的代码模拟，我们不仅理解了其背后的原理，也看到了它在实际应用中的多样性。未来，随着技术如 EIP-7702 的普及，Web3 授权将变得更安全、更高效，为我们带来一个更自由的数字时代。
 
 如果你对代码有任何疑问，或者想深入探讨某个细节，欢迎留言交流！
+
+## 相关阅读
+
+- [《Web3 金融的基石 - Swap 和 Staking》](https://lucifer.ren/blog/2025/03/28/web3-swap-staking/ "Web3 金融的基石 - Swap 和 Staking")：授权之后 Swap 时发生了什么，滑点怎么算
+- [《我是一个区块链黑客（第一篇）》](https://lucifer.ren/blog/2025/03/01/web3-hacker-1/ "我是一个区块链黑客（第一篇）")：恶意授权与钓鱼的真实手法，读完后你会更敬畏每一次签名
+- [《探索 DeFi 借贷与收益率交易的无限潜力》](https://lucifer.ren/blog/2025/08/14/web3-defi/ "探索 DeFi 借贷与收益率交易的无限潜力")：授权的典型消费场景——抵押借贷
+- [《账户抽象：把 EOA 升级成智能合约账户》](https://lucifer.ren/blog/2026/11/11/web3-account-abstraction/ "账户抽象：把 EOA 升级成智能合约账户")：EIP-7702 与 ERC-4337 的全景，本文只讲了授权这一个切片
 

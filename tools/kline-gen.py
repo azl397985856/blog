@@ -20,7 +20,7 @@ plt.rcParams["font.sans-serif"] = ["PingFang SC", "Hiragino Sans GB"]
 plt.rcParams["axes.unicode_minus"] = False
 
 OUT = os.path.join(os.path.dirname(os.path.abspath(__file__)),
-                   "..", "..", "source", "images", "kline")
+                   "..", "source", "images", "kline")
 
 UP_FACE, UP_EDGE = "#e8554e", "#c13a34"
 DN_FACE, DN_EDGE = "#1fa06b", "#157a52"
@@ -174,7 +174,7 @@ F.append(("2-3-piercing-line.png", "刺透形态", "下跌趋势中：阴线之�
                 ("p", 5, 45, "收盘穿中点", 1.1, 4)]),
 ]))
 
-F.append(("2-4-harami.png", "孕线", "后一根 K 线的实体完全包裹前一根 K 线的实体，且二者颜色相反", [
+F.append(("2-4-harami.png", "孕线", "前一根 K 线的实体完全包裹后一根 K 线的实体，且二者颜色相反（与吞没形态方向相反）", [
     dict(name="看涨孕线（下跌趋势中）", tag=("看涨反转", "bull"),
          ctx=ctx_down(3, 60, 46),
          pat=[(47, 47.7, 38.5, 39.2), (41.5, 44, 40.7, 43.3)],

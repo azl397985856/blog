@@ -425,7 +425,7 @@ funding_rate_arbitrage()
   - 实际收益需扣除手续费
 ```
 
-年化 22% 看起来不错，但这是牛市 FR 偏高的情况。熊市中 FR 经常转负，策略可能亏损。这也是为什么 Ethena（USDe）的收益率会波动——它本质上就是大规模的 Funding Rate 套利。
+年化 22% 看起来不错，但这是牛市 FR 偏高的情况。熊市中 FR 经常转负，策略可能亏损。这也是为什么 Ethena（USDe）的收益率会波动——它本质上就是大规模的 Funding Rate 套利（USDe 这类"生息稳定币"的完整机制，见[《稳定币机制全解：从 USDT 到 UST 崩盘的启示》](https://lucifer.ren/blog/2026/05/02/web3-stablecoin/ "稳定币机制全解：从 USDT 到 UST 崩盘的启示")）。
 
 ## 总结
 
@@ -441,6 +441,6 @@ funding_rate_arbitrage()
 使用建议：
 
 - 新手不要超过 5x 杠杆
-- 永远设置止损（不要依赖"扛单"）
+- 永远设置止损（不要依赖"扛单"；止损怎么设、仓位多大，见[《加密交易的风险管理》](https://lucifer.ren/blog/2026/05/22/web3-risk-management/ "加密交易的风险管理")）
 - 注意 Funding Rate 方向——它告诉你市场情绪
 - 永续合约适合短期交易，不适合长期持仓（Funding 成本）

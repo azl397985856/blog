@@ -26,7 +26,7 @@ date: 2025-07-06
 要“夹”别人，攻击者需要通过两个阶段完成获利：
 
 1. **监控交易池并抢跑**：实时扫描 mempool，识别高价值交易（如大额 DEX 买入交易），并快速提交高 Gas 费用的抢跑交易，抢在用户交易前执行。
-2. **反向抢跑锁定利润**：在用户交易推高价格后，立即提交高 Gas 费用的卖出交易，利用价格波动赚取差价。
+2. **反向抢跑锁定利润**：在用户交易推高价格后，立即提交卖出交易（Gas 略低于用户交易，确保紧跟其后执行），利用价格波动赚取差价。
 
 以下是一个具体场景：用户在 Uniswap 上提交一笔大额买入 ETH 的交易（将 USDT 换成 ETH），这会导致 ETH 价格上涨。攻击者通过以下步骤“夹”这笔交易：
 
@@ -69,7 +69,7 @@ class DEX:
         if tx.action == "buy":
             # 用户或攻击者用 USDT 买入 ETH
             usdt_in = tx.amount
-            eth_out = self.total_usdt * self.liquidity / (self.total_usdt + usdt_in) * self.liquidity
+            eth_out = self.liquidity * usdt_in / (self.total_usdt + usdt_in)
             self.total_usdt += usdt_in
             self.liquidity -= eth_out
             self.price = self.total_usdt / self.liquidity  # 更新价格
@@ -77,7 +77,7 @@ class DEX:
         elif tx.action == "sell":
             # 用户或攻击者卖出 ETH 换 USDT
             eth_in = tx.amount
-            usdt_out = self.total_usdt * self.liquidity / (self.liquidity + eth_in) * self.total_usdt
+            usdt_out = self.total_usdt * eth_in / (self.liquidity + eth_in)
             self.total_usdt -= usdt_out
             self.liquidity += eth_in
             self.price = self.total_usdt / self.liquidity  # 更新价格
@@ -103,7 +103,7 @@ class Attacker:
             sender="attacker",
             action="buy",
             amount=2000,  # 攻击者用 2000 USDT 买入
-            gas_fee=target_tx.gas_fee * 1.1,  # 更高 Gas 费用
+            gas_fee=target_tx.gas_fee * 1.15,  # Gas 高于目标交易，确保排在它前面
             token_pair=target_tx.token_pair,
             timestamp=timestamp
         )
@@ -114,8 +114,8 @@ class Attacker:
             tx_id=f"back_{target_tx.tx_id}",
             sender="attacker",
             action="sell",
-            amount=self.eth_balance,  # 卖出所有 ETH
-            gas_fee=target_tx.gas_fee * 1.1,
+            amount=0,  # 执行时再填入实际持有的 ETH
+            gas_fee=target_tx.gas_fee * 0.95,  # Gas 略低于目标交易，确保紧跟在它后面
             token_pair=target_tx.token_pair,
             timestamp=timestamp
         )
@@ -140,7 +140,7 @@ if target_tx:
     transactions.append(front_tx)
     transactions.append(back_tx)
 
-# 按 Gas 费用排序（模拟夹的两个阶段）
+# 按 Gas 费用排序：front(0.023) > tx2(0.02) > back(0.019) > tx3(0.015) > tx1(0.01)
 transactions = sorted(transactions, key=lambda x: x.gas_fee, reverse=True)
 
 # 执行交易并计算攻击者利润
@@ -149,17 +149,18 @@ for tx in transactions:
     if tx.sender == "attacker" and tx.action == "buy":
         attacker.eth_balance += dex.execute_transaction(tx)
         attacker.usdt_balance -= tx.amount
-        print(f"攻击者 {tx.tx_id}（抢跑阶段）: 买入 {tx.amount} USDT, 获得 {attacker.eth_balance} ETH, 价格 {dex.price}")
+        print(f"攻击者 {tx.tx_id}（抢跑阶段）: 买入 {tx.amount} USDT, 获得 {attacker.eth_balance:.6f} ETH, 价格 {dex.price:.2f}")
     elif tx.sender == "attacker" and tx.action == "sell":
+        tx.amount = attacker.eth_balance  # 卖出当前持有的全部 ETH
         usdt_gained = dex.execute_transaction(tx)
         attacker.usdt_balance += usdt_gained
         attacker.profit = attacker.usdt_balance - 10000  # 计算利润
-        print(f"攻击者 {tx.tx_id}（反向抢跑阶段）: 卖出 {tx.amount} ETH, 获得 {usdt_gained} USDT, 价格 {dex.price}")
+        print(f"攻击者 {tx.tx_id}（反向抢跑阶段）: 卖出 {tx.amount:.6f} ETH, 获得 {usdt_gained:.2f} USDT, 价格 {dex.price:.2f}")
     else:
         dex.execute_transaction(tx)
-        print(f"用户 {tx.tx_id}: {tx.action} {tx.amount}, 价格 {dex.price}")
+        print(f"用户 {tx.tx_id}: {tx.action} {tx.amount}, 价格 {dex.price:.2f}")
 
-print(f"攻击者最终利润: {attacker.profit} USDT")
+print(f"攻击者最终利润: {attacker.profit:.2f} USDT")
 ```
 
 ### 代码说明
@@ -168,24 +169,24 @@ print(f"攻击者最终利润: {attacker.profit} USDT")
 - **DEX 类**：模拟基于恒定乘积公式的自动化做市商（AMM），如 Uniswap。每次交易更新价格和流动性。
 - **Attacker 类**：模拟攻击者的“夹”行为：
   - `scan_mempool`：扫描交易池，寻找大额买入交易（金额 > 5000 USDT）。
-  - `create_front_running_tx`：构造抢跑交易（第一阶段），以较高 Gas 费用买入 ETH。
-  - `create_back_running_tx`：构造反向抢跑交易（第二阶段），在用户交易后卖出 ETH。
+  - `create_front_running_tx`：构造抢跑交易（第一阶段），Gas 设为目标交易的 1.15 倍，确保排在用户交易**前面**。
+  - `create_back_running_tx`：构造反向抢跑交易（第二阶段），Gas 设为目标交易的 0.95 倍，确保紧跟在用户交易**后面**。
 - **执行逻辑**：
   - 攻击者识别用户的大额买入交易（`tx2`）。
-  - 插入抢跑交易（`front_tx2`）和反向抢跑交易（`back_tx2`），设置更高 Gas 费用。
-  - 交易按 Gas 费用排序，模拟“夹”的两阶段执行：抢跑 -> 用户交易 -> 反向抢跑。
+  - 插入抢跑交易（`front_tx2`）和反向抢跑交易（`back_tx2`）。
+  - 交易按 Gas 费用降序排序：front(0.023) > tx2(0.02) > back(0.019)，模拟“夹”的两阶段执行：抢跑 -> 用户交易 -> 反向抢跑。
   - DEX 执行交易，攻击者在价格上涨前后买入和卖出 ETH，赚取差价。
 
 ### 运行结果
 
 ```
 交易执行顺序（夹的两个阶段）：
-攻击者 front_tx2（抢跑阶段）: 买入 2000 USDT, 获得 1.996007984031936 ETH, 价格 1002.0
-用户 tx2: buy 10000, 价格 1012.072562358278
-攻击者 back_tx2（反向抢跑阶段）: 卖出 1.996007984031936 ETH, 获得 2016.129032258064 USDT, 价格 1009.9836333871759
-用户 tx1: buy 1000, 价格 1010.99500999001
-用户 tx3: sell 1, 价格 1010.0
-攻击者最终利润: 16.12903225806452 USDT
+攻击者 front_tx2（抢跑阶段）: 买入 2000 USDT, 获得 1.996008 ETH, 价格 1004.00
+用户 tx2: buy 10000, 价格 1024.14
+攻击者 back_tx2（反向抢跑阶段）: 卖出 1.996008 ETH, 获得 2040.08 USDT, 价格 1020.02
+用户 tx3: sell 1, 价格 1017.96
+用户 tx1: buy 1000, 价格 1019.98
+攻击者最终利润: 40.08 USDT
 ```
 
 - **抢跑阶段（`front_tx2`）**：攻击者在用户交易前以较低价格买入 ETH。
@@ -352,7 +353,7 @@ print(f"攻击者最终利润（扣除 Gas 费用）: {attacker.profit:.6f} USDT
 
 ### 私有节点模拟
 
-**原理**：用户通过私有节点（如 Flashbots 的 MEV-Relay）直接提交交易给矿工，交易不进入公开 mempool，攻击者无法扫描和“夹”，从而无法执行抢跑和反向抢跑的任何阶段。
+**原理**：用户通过私有节点（如 Flashbots 的 MEV-Relay）直接提交交易给矿工，交易不进入公开 mempool，攻击者无法扫描和“夹”，从而无法执行抢跑和反向抢跑的任何阶段。（MEV-Relay 背后那条 searcher→builder→relay→validator 的完整供应链，见续篇[《MEV 的另一半：合并后的出块拍卖》](https://lucifer.ren/blog/2026/11/13/web3-mev-supply-chain/ "MEV 的另一半：合并后的出块拍卖")）
 
 **模拟过程**：
 
@@ -446,6 +447,8 @@ print(f"矿工总收益（仅 Gas 费用）: {private_miner.profit} USDT")
 1. **加密交易池**：通过零知识证明等技术隐藏交易内容，防止攻击者识别高价值交易。
 2. **链下排序协议**：如 Fair Sequencing Services（FSS），通过去中心化协议决定交易顺序。
 3. **时间锁加密**：交易在提交后延迟解密，防止攻击者提前扫描。
+
+另外还有一个普通用户最容易上手、也最该先做的防线：**设置合理的滑点容忍度**。“夹”的利润本质上来自你交易时的额外滑点，把钱包里“最大滑点”从默认的 0.5%~1% 调小（大流动性的池子 0.1%~0.3% 往往就够），攻击者无利可图，自然就不夹你了。滑点是什么、怎么算，见[《Web3 金融的基石 - Swap 和 Staking》](https://lucifer.ren/blog/2025/03/28/web3-swap-staking/ "Web3 金融的基石 - Swap 和 Staking")。
 
 ---
 

@@ -16,7 +16,7 @@ categories:
 
 ## K 线
 
-K 线是缠论中最基础的图形。K 线的基础知识我在前一篇文章讲过了，这里不再赘述。需要注意的是，缠论里的 K 线是包含上下影线的。
+K 线是缠论中最基础的图形。K 线的基础知识我在[《看懂 Web3 的 K 线》](https://lucifer.ren/blog/2025/06/10/web3-k-line/ "看懂 Web3 的 K 线")里讲过了，这里不再赘述。需要注意的是，缠论里的 K 线是包含上下影线的。
 
 缠论相邻多条 K 线的关系分为两大类：包含关系和不包含关系。
 
@@ -27,9 +27,9 @@ K 线是缠论中最基础的图形。K 线的基础知识我在前一篇文章�
 
 > 这其实就是缠论里重要的概念**分型**。需要注意的是分型不仅仅可以作用在 K 线，也能作用在笔，线段上。这其实也体现了缠论的递归思想。
 
-![](https://p.ipic.vip/4bj09b.png)
+![K线的包含关系](https://lucifer.ren/blog/images/kline/chan-01-inclusion.png)
 
-![](https://p.ipic.vip/sbv9ro.png)
+![K线不包含关系的四种情况](https://lucifer.ren/blog/images/kline/chan-02-no-inclusion.png)
 
 
 知道了 K 线的包含关系和不包含关系，就可以进一步对 K 线进行**预处理**，帮助我们后面做分析了。
@@ -52,9 +52,9 @@ K 线是缠论中最基础的图形。K 线的基础知识我在前一篇文章�
 1、当遇到第一根需要处理的K线时，先看前二根K线，这两根K线的方向决定了之后采用高高还是低低原则；
 2、若之前两根K线是上升趋势，则采用高高原则，反之，采用低低原则；
 
-![](https://p.ipic.vip/z29fpo.png)
+![向上处理：高高原则](https://lucifer.ren/blog/images/kline/chan-03-merge-up.png)
 
-![](https://p.ipic.vip/c4whab.png)
+![向下处理：低低原则](https://lucifer.ren/blog/images/kline/chan-04-merge-down.png)
 
 > 高高：高点取高的，低点也取高的。
 
@@ -80,7 +80,7 @@ K 线组成笔。
 
 线段的画法：只需要连接第一笔的起点和最后一笔的终点即可。
 
-![](https://p.ipic.vip/ef6z61.png)
+![笔与线段](https://lucifer.ren/blog/images/kline/chan-05-stroke-segment.png)
 
 线段的特征序列：上升的线段里，下降的笔构成特征序列。下降的线段里，上升的笔构成特征序列。
 
@@ -98,7 +98,7 @@ K 线组成笔。
 
 走势中枢是走势内部的一种特殊结构，具体来说就是：某级别走势类型中，被至少三个连续次级别走势类型重叠的部分。
 
-![](https://p.ipic.vip/uwa7n6.png)
+![走势中枢](https://lucifer.ren/blog/images/kline/chan-06-zhongshu.png)
 
 > 蓝色和红色的就是线段。如图黑色的框就是走势中枢。
 
@@ -106,19 +106,19 @@ K 线组成笔。
 
 ## 背驰与第一买卖点
 
-定义：走势中枢突破后，MACD 的长线和短线穿越零轴，MACD柱体面积增大，随后变小，形成第二个中枢。简单来说就是 MACD 本来是上方面积很大，形成一个三角形。后面回落后形成的第二个三角形面积没那么大。
+定义：走势中枢突破后，MACD 的长线和短线穿越零轴，MACD柱体面积增大，随后变小，形成第二个中枢。简单来说就是 MACD 本来是上方面积很大，形成一个三角形。后面回落后形成的第二个三角形面积没那么大。（MACD 指标的计算原理可以参考[《看懂 Web3 的 K 线》](https://lucifer.ren/blog/2025/06/10/web3-k-line/ "看懂 Web3 的 K 线")中的介绍
 
 > 面积越大，动力越大。
 
 如下图：
 
-![](https://p.ipic.vip/0rxiz5.png)
+![背驰：MACD三角形面积对比](https://lucifer.ren/blog/images/kline/chan-07-beichi.png)
 
 > 第二个三角形不完全走出来，我们只需要大概预测下即可。
 
 两个三角形不一定是相邻的，中间可以隔一个零轴下方的三角形，如下图：
 
-![](https://p.ipic.vip/nd3t8a.png)
+![背驰：隔零轴下方三角形](https://lucifer.ren/blog/images/kline/chan-08-beichi-gap.png)
 
 转折必然是由背驰导致，因此出现背驰就出现了第一买卖点。向上趋势被终结的背驰是第一卖点，向下趋势被终结的背驰是第一买点。
 
@@ -133,3 +133,9 @@ K 线组成笔。
 ## 总结
 
 缠论是一门研究交易的理论，其核心是找出买点和卖点，即第一买卖点、第二买卖点、第三买卖点。缠论的思想是组合和递归。K 线、笔、线段、走势、走势中枢、背驰这些都是缠论的基本要素。实际使用中是走势，中枢，背驰这些，而想掌握这些内容，需要你对基础的 K 线，笔，线段有一定的了解，并且掌握其核心的组合和递归思想。
+
+## 相关阅读
+
+- [《看懂 Web3 的 K 线》](https://lucifer.ren/blog/2025/06/10/web3-k-line/ "看懂 Web3 的 K 线")：K 线构成、均线、MACD、RSI、布林带的计算原理
+- [《蜡烛图技术分析》](https://lucifer.ren/blog/2026/10/01/japan-k-line/ "蜡烛图技术分析")：40 种经典 K 线形态，可与缠论的分型互相印证
+- [《小菜的交易系统》](https://lucifer.ren/blog/2025/07/01/trading-system-demo/ "《小菜的交易系统》")：趋势判断、仓位管理、止盈止损的完整框架
