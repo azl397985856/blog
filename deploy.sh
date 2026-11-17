@@ -38,8 +38,13 @@ if [ -d source/files ]; then
 fi
 
 echo "=== 门禁 ==="
+TOTAL=$(find public -type f | wc -l | tr -d ' ')
 EMPTY=$(find public -size 0 | grep -v '\.git' | wc -l | tr -d ' ')
-echo "0 字节文件: $EMPTY"
+echo "总文件: $TOTAL, 0 字节文件: $EMPTY"
+if [ "$TOTAL" -lt 500 ]; then
+  echo "!! 门禁失败: public 文件数少于 500 ($TOTAL), generate 可能整体失败, 中止"
+  exit 1
+fi
 if [ "$EMPTY" != "0" ]; then
   echo "!! 门禁失败: public 存在空文件, 回退 .deploy_git 快照"
   rm -rf public
