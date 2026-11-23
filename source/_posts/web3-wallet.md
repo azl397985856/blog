@@ -101,7 +101,7 @@ EVM 链上有很多 token，比如 Base, BNB chain, Polygon 等等。这些 toke
 
 ![](https://p.ipic.vip/q9nfhj.png)
 
-大家可以使用这个[bip39 网站](https://bip39.best/ "bip39 网站")来基于 BIP39 规范生成助记词或私钥进行相互转化。
+大家可以使用这个[bip39 网站](https://iancoleman.io/bip39/ "bip39 网站")来基于 BIP39 规范生成助记词或私钥进行相互转化。
 
 本质上，助记词充当您所有私钥的主密钥，种子助记词可以控制许多个账户，而每个私钥只能控制一个账户。作为普通用户，保存好助记词就好了。
 

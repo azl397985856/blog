@@ -30,7 +30,7 @@ categories:
 
 很多年前我自己写过一个简陋的`pub/sub库`, 这个仓库甚至被一些人在用。很多时候我们需要用到这种灵活的`pub/sub`功能，这个时候我们就会自己实现，或者用一些开源的。 今天给大家介绍的就是鼎鼎大名的 Jason Miller 写的一个`tiny event pub sub implement`，代码就几十行，不仅注释详实，而且给出了丰富的类型定义，代码简单易懂，非常适合学习。
 
-代码地址： https://github.com/developit/mitt/blob/master/src/index.js
+代码地址： https://github.com/developit/mitt
 
 ### 2019-10-29[网站]
 
@@ -42,7 +42,7 @@ categories:
 - [regexone](https://regexone.com/lesson/introduction_abcs) 是一个交互友好，面向新手的一个正则练习网站，可以交互式地学习正则，右边还贴心地给出了 Notes，另外语言不同其实正则规范也不太一样，这个网站给出了不同语言的正则讲解，很用心。值得一题的是，里面的资料非常新，最新的`/u- interpret the regular expression as unicode codepoints` 都有。 ![](https://p.ipic.vip/3bqp8m.jpg)
 - [regexr](https://regexr.com/)这个不是练习的， 是用来可视化的， 和之前的[regexper](https://regexper.com/)有点像，就连域名都差不多，不过这个用户体验是真的棒。 ![](https://p.ipic.vip/af9rl0.jpg)
 
-- [The regular expression game](http://play.inginf.units.it/#/) 是一个过关类型的正则练习网站，有意思的是它可以根据你写的正则匹配程度进行打分，即使你没有全部匹配也是可以得分的。 ![](https://p.ipic.vip/30hvrw.jpg)
+- The regular expression game（网站已失效） 是一个过关类型的正则练习网站，有意思的是它可以根据你写的正则匹配程度进行打分，即使你没有全部匹配也是可以得分的。 ![](https://p.ipic.vip/30hvrw.jpg)
 
 ### 2019-10-28[工具]
 
@@ -83,9 +83,9 @@ Wappalyzer 的整体架构非常有意思，这里讲一下我发现的主要特
 - 主要采用正则来检测应用
 - 考虑到间接引用，比如框架 A 引用了 B，那么检测到了 A 也会把 B 带上
 
-如果想快速上手可以看下 ta 提供的[测试用例](https://github.com/AliasIO/Wappalyzer/blob/master/src/wappalyzer.spec.js)，非常简洁。
+如果想快速上手可以看下 ta 提供的测试用例（原仓库已闭源下架，可参考[官网](https://www.wappalyzer.com/)）。
 
-Github 地址： https://github.com/AliasIO/Wappalyzer
+官网地址： https://www.wappalyzer.com/
 
 ### 2019-10-23[网站]
 

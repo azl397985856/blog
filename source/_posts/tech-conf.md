@@ -32,7 +32,7 @@ categories:
 ## D2
 
 ![](https://p.ipic.vip/styqj3.jpg)
-[地址](http://d2forum.alibaba-inc.com/#/index?_k=ug35gm)
+内网站点（外部无法访问）
 
 ## QCon
 

@@ -218,7 +218,7 @@ date: 2020-01-20
 ![](https://p.ipic.vip/nj2w37.jpg)
 
 当然作为一名前端我们也可以自己写代码去更灵活地展示我们的数据，比如[D3](https://d3js.org/)
-或者百度的[echarts](https://echarts.baidu.com/)
+或者百度的[echarts](https://echarts.apache.org/zh/index.html)
 
 > 任何类型的图表都可以做，只有你想不到，没有它做不到。
 

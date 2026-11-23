@@ -84,7 +84,7 @@ Matches patterns in input text.Supports simple patterns and regular expressions.
 
 Facebook 发布 Hermes， 一个新的专门用于 React Native 的 JS 引擎。
 
-文章地址：https://facebook.github.io/react-native/blog/2019/07/17/hermes
+文章地址：https://reactnative.dev/blog/2019/07/17/hermes
 
 ### 2019-12-19[好文]
 
@@ -212,7 +212,7 @@ CPU：top、vmstat、pidstat、sar、perf、jstack、jstat；
 
 相信大家使用 shell 的时候，会经常碰到忘记的 option，或者某一个用法记不清楚。遇到这种问题通常我们会用 man 或者命令提供的--help 查看用法。 这里给大家介绍另外一种工具`tldr`, 它是一个将 man page 进行简化，将大家常用的用法总结出来的工具。
 
-安全也非常简单，只需要 `npm install -g`(前提是你必须安装 node)， 如果你不想安装也没有关系，它还提供了[web 版](https://tldr.ostera.io/)。另外你也可以参考这里[定制你的主题](https://github.com/tldr-pages/tldr-node-client#configuration)
+安全也非常简单，只需要 `npm install -g`(前提是你必须安装 node)， 如果你不想安装也没有关系，它还提供了web 版（已失效）。另外你也可以参考这里[定制你的主题](https://github.com/tldr-pages/tldr-node-client#configuration)
 
 ![](https://p.ipic.vip/0yrxfz.jpg)
 

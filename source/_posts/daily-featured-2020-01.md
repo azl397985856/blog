@@ -26,7 +26,7 @@ PPT 地址： https://docs.google.com/presentation/d/1r0HcS4baHy2c106DsZ4jA7Zt0R
 
 安卓软件的开屏广告很烦人，严重影响效率。这里推荐一个安卓 APP 可以改善这种情况, 并且不需要 root，只需要开启权限即可。注意它不是万能的，不过实际使用情况来看，还是有用的。
 
-地址： https://www.coolapk.com/apk/me.angeldevil.autoskip
+地址：`https://www.coolapk.com/apk/me.angeldevil.autoskip`（已失效）
 
 ### 2020-01-21[好文]
 

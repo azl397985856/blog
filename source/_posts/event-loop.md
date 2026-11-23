@@ -6,7 +6,7 @@ categories:
   - [前端, 浏览器]
 ---
 
-实际上浏览器的事件循环标准是由 HTML 标准规定的，具体来说就是由 whatwg 规定的，具体内容可以参考[event-loops in browser](https://html.spec.whatwg.org/multipage/webappapis.html#event-loops)。而 NodeJS 中事件循环其实也略有不同，具体可以参考[event-loops in nodejs](https://nodejs.org/en/docs/guides/event-loop-timers-and-nexttick/#what-is-the-event-loop)
+实际上浏览器的事件循环标准是由 HTML 标准规定的，具体来说就是由 whatwg 规定的，具体内容可以参考[event-loops in browser](https://html.spec.whatwg.org/multipage/webappapis.html#event-loops)。而 NodeJS 中事件循环其实也略有不同，具体可以参考[event-loops in nodejs](https://nodejs.org/en/learn/asynchronous-work/event-loop-timers-and-nexttick)
 
 我们在讲解`事件模型`的时候，多次提到了事件循环。 `事件`指的是其所处理的对象就是事件本身，每一个浏览器都至少有一个事件循环，一个事件循环至少有一个任务队列。`循环`指的是其永远处于一个“无限循环”中。不断将注册的回调函数推入到执行栈。
 
@@ -369,6 +369,6 @@ c.VO = {
 ## 参考
 
 - [Node.js event loop - logrocket](https://blog.logrocket.com/a-complete-guide-to-the-node-js-event-loop/)
-- [event-loop - nodejs.org](https://nodejs.org/de/docs/guides/event-loop-timers-and-nexttick/)
+- [event-loop - nodejs.org](https://nodejs.org/en/learn/asynchronous-work/event-loop-timers-and-nexttick)
 - [what-is-the-execution-context-in-javascript](http://davidshariff.com/blog/what-is-the-execution-context-in-javascript/)
 - [Event Loop in JS - youtube ](https://www.youtube.com/watch?v=8aGhZQkoFbQ)

@@ -88,7 +88,7 @@ node-saas 的工作原理大概是：
 
 前面讲了 rolldown 的编译过程，接下来我们来看看编译好的 node binding 是怎么样的，以及如何使用。
 
-rolldown 的核心 rust 代码在这里实现：https://github.com/rolldown/rolldown/blob/main/crates/rolldown_binding/src/bundler.rs
+rolldown 的核心 rust 代码在这里实现：https://github.com/rolldown/rolldown
 
 
 > 可以看出这里也是通过 napi 来实现的。
@@ -112,7 +112,7 @@ export async function createBundler(
 }
 ```
 
-> 代码截取自 https://github.com/rolldown/rolldown/blob/main/packages/rolldown/src/utils/create-bundler.ts
+> 代码截取自 https://github.com/rolldown/rolldown
 
 可以看出 binding.js 是一个模块，它对外暴露了 rust 实现的 Bundler 类，使得 JS 代码可以直接调用 rust 实现的 Bundler 类。
 

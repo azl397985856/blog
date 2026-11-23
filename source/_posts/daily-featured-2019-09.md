@@ -119,7 +119,7 @@ Adblock Plus 是世界上最流行的浏览器扩展，世界各地有数百万�
 对于第一种问题，我们可以用一个叫 cheatsheet 的 mac 软件，有了它你就可以通过长按 command 键，从而查看当前应用的快捷键。
 ![](https://p.ipic.vip/opjx8f.jpg)
 
-cheatsheet 下载地址： https://cheatsheet-mac.en.softonic.com/mac
+cheatsheet 下载地址：`https://cheatsheet-mac.en.softonic.com/mac`（已失效）
 
 > 顺便吐槽一下，cheatsheet 官网用户体验这块做的不怎么样
 
@@ -311,7 +311,7 @@ Google 内部有很多通用的最佳实践，在这我推荐一个项目，这�
 
 今天给大家推荐的是一个打包平台，不知道大家有没有听说过“polyfill.io”，用法有点像。
 
-这个仓库是 fork 自 packed，并进行了魔改，你可以将多个包打包成一个单独的 ESM，支持多种 options， 仓库地址： https://github.com/webcomponents-dev/packd-es
+这个仓库是 fork 自 packed，并进行了魔改，你可以将多个包打包成一个单独的 ESM，支持多种 options， 仓库地址：`https://github.com/webcomponents-dev/packd-es`（已失效）
 
 ### 2019-09-09[类库]
 
@@ -320,7 +320,7 @@ Google 内部有很多通用的最佳实践，在这我推荐一个项目，这�
 
 ### 2019-09-06[学习方法, 好文]
 
-如何培养自己的程序员思维。- Problem-solving is the meta-skill. 文章地址： https://learnworthy.net/how-to-think-like-a-programmer/?utm_source=quora&utm_medium=referral
+如何培养自己的程序员思维。- Problem-solving is the meta-skill. 文章地址：`https://learnworthy.net/how-to-think-like-a-programmer/`（已失效）
 
 ### 2019-09-05[类库]
 

@@ -58,7 +58,7 @@ via: https://www.navidrome.org/
 
 这个文章和我的那篇很像，都是从宏观上带大家理解 TypeScript 究竟做了什么。这篇文章比我的更细致一点，推荐大家结合起来阅读。
 
-via: https://www.huy.rocks/everyday/04-01-2022-typescript-how-the-compiler-compiles
+via: `https://www.huy.rocks/everyday/04-01-2022-typescript-how-the-compiler-compiles`（已失效）
 
 ### 2022-04-21[网站]
 
@@ -115,7 +115,7 @@ via: https://github.com/azl397985856/leetcode/discussions
 
 JS 的继承和传统的 class 继承（比如 Java 的）有什么区别？（How does JavaScript's prototypal inheritance differ from classical inheritance?）
 
-via: https://dev.to/chalarangelo/how-does-javascripts-prototypal-inheritance-differ-from-classical-inheritance-oii
+via: `https://dev.to/chalarangelo/how-does-javascripts-prototypal-inheritance-differ-from-classical-inheritance-oii`（已失效）
 
 ### 2022-04-13[网站]
 

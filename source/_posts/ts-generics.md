@@ -630,7 +630,7 @@ declare var HTMLElement: {
 };。
 ```
 
-（[HTMLElement](https://github.com/microsoft/TypeScript/blob/master/lib/lib.dom.d.ts "HTMLElement Type Definition")）
+（[HTMLElement](https://developer.mozilla.org/zh-CN/docs/Web/API/HTMLElement "HTMLElement Type Definition")）
 
 上面是**递归声明**，我们再来看一个更复杂一点的递归形式 - **递归调用**，这个递归调用的功能是：**递归地将类型中所有的属性都变成可选**。类似于深拷贝那样，只不过这不是拷贝操作，而是变成可选，并且是作用在类型，而不是值。
 

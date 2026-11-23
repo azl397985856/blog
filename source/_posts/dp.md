@@ -907,7 +907,7 @@ class Solution:
 
 - [0091.decode-ways](https://github.com/azl397985856/leetcode/blob/master/problems/91.decode-ways.md)
 - [0139.word-break](https://github.com/azl397985856/leetcode/blob/master/problems/139.word-break.md)
-- [0198.house-robber](https://github.com/azl397985856/leetcode/blob/master/problems/0198.house-robber.md)
+- [0198.house-robber](https://github.com/azl397985856/leetcode/blob/master/problems/198.house-robber.md)
 - [0309.best-time-to-buy-and-sell-stock-with-cooldown](https://github.com/azl397985856/leetcode/blob/master/problems/309.best-time-to-buy-and-sell-stock-with-cooldown.md)
 - [0322.coin-change](https://github.com/azl397985856/leetcode/blob/master/problems/322.coin-change.md)
 - [0416.partition-equal-subset-sum](https://github.com/azl397985856/leetcode/blob/master/problems/416.partition-equal-subset-sum.md)

@@ -37,7 +37,7 @@ categories:
 
 ![](https://p.ipic.vip/0rmam1.jpg)
 
-> 图中演示地址是：https://leetcode-cheat.herokuapp.com/
+> 图中演示地址已随 Heroku 免费层停止服务而失效
 
 大家可以直接进我的仓库 https://github.com/leetcode-pp/leetcode-cheat，点击部署按钮试试哦。
 
