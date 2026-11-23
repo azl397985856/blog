@@ -40,7 +40,7 @@ links:
     items:
       - name: 造梦橱窗
         url: https://zm94.com/
-        avatar: https://lucifer.ren/blog/images/avatar/placeholder.jpg
+        avatar: https://lucifer.ren/blog/images/avatar/zm94-logo.svg
         tags:
           - 收录独立开发者的产品
 ---
