@@ -6,7 +6,7 @@ links:
     icon: fab fa-js-square
     items:
       - name: 麋鹿鲁哟
-        avatar: https://tva1.sinaimg.cn/large/006tNbRwly1ga7tim49k2j3050050wem.jpg
+        avatar: https://lucifer.ren/blog/images/avatar/miluluyo.jpg
         url: https://www.cnblogs.com/miluluyo/
         backgroundColor: "linear-gradient(#ffdde1, #A770EF)" # 卡片背景颜色
         textColor: "#fff" # 卡片文字颜色
@@ -40,7 +40,7 @@ links:
     items:
       - name: 造梦橱窗
         url: https://zm94.com/
-        avatar: https://tva1.sinaimg.cn/large/006tNbRwly1ga7tcgy34zj30eq0eqq32.jpg
+        avatar: https://lucifer.ren/blog/images/avatar/placeholder.jpg
         tags:
           - 收录独立开发者的产品
 ---
@@ -49,7 +49,7 @@ links:
 
 博客名称：lucifer 的网络博客
 博客网址：https://lucifer.ren/blog/
-博客头像：https://tva1.sinaimg.cn/large/006tNbRwly1ga7ognflh9j30b40b4q3w.jpg
+博客头像：https://lucifer.ren/blog/images/avatar/lucifer.jpg
 
 > 需要是 https 链接哦~
 
