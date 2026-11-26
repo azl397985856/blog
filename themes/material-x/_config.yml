@@ -165,13 +165,13 @@ sidebar:
       - name: 西法的 2022 书单推荐
         url: https://lucifer.ren/blog/2022/04/26/books-2022/
       - name: 讯飞 Loomy · AI 办公助理（注册即用）
-        url: https://loomy.cgref.cn/s/1le03gxeoq
+        url: https://loomy.cgref.cn/blog
       - name: 讯飞智文 · AI 一键生成 PPT
-        url: https://zhiwen.cgref.cn/s/omkl1mzn4d
+        url: https://zhiwen.cgref.cn/blog
       - name: Seko · 商汤 AI 视频创作
-        url: https://seko.cgref.cn/s/41ev161ev8
+        url: https://seko.cgref.cn/blog
       - name: 火山引擎 · 豆包大模型 API
-        url: https://volcengine.cgref.cn/s/rpe3zyxn05
+        url: https://volcengine.cgref.cn/blog
       - name: 《算法通关之路》
         url: https://leetcode-solution.cn/book-intro
       - name: 科学上网
