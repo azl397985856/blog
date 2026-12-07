@@ -361,7 +361,7 @@
         <span class="post-meta-item-icon">
           <i class="fa fa-keyboard"></i>
           <span class="post-meta-item-text">  字数统计: </span>
-          <span class="post-count">13.4k字</span>
+          <span class="post-count">13.8k字</span>
         </span>
       </span>
       &nbsp; | &nbsp;
@@ -369,7 +369,7 @@
         <span class="post-meta-item-icon">
           <i class="fa fa-hourglass-half"></i>
           <span class="post-meta-item-text">  阅读时长≈</span>
-          <span class="post-count">49分</span>
+          <span class="post-count">50分</span>
         </span>
       </span>
     </div>
@@ -824,6 +824,11 @@
 <td>联合否定：括号里的式子<strong>全部</strong>不成立（第 10 节）</td>
 <td>N(p, q)＝既不下雨也不刮风</td>
 </tr>
+<tr>
+<td>p̄、ξ̄</td>
+<td>字母头顶的横线：这个变项一下子代表它在括号里的<strong>全部</strong>取值（第 10 节）</td>
+<td>p̄＝全部基本命题；ξ̄＝任取的一组命题</td>
+</tr>
 </tbody>
 </table>
 </div>
@@ -1019,11 +1024,12 @@
 <h3 id="10-封顶：命题的一般形式（6-6-001–6-01）"><a href="#10-封顶：命题的一般形式（6-6-001–6-01）" class="headerlink" title="10. 封顶：命题的一般形式（6, 6.001–6.01）"></a>10. 封顶：命题的一般形式（6, 6.001–6.01）</h3><blockquote>
 <p><strong>6　真值函项的一般形式是：〔p̄, ξ̄, N(ξ̄)〕。这就是命题的一般形式。</strong></p>
 </blockquote>
+<p>先说字母头顶那道横线。这是维特根斯坦自己的记号，定义在 5.501：变项头上画一道横线，表示<strong>它一下子代表它在括号里的全部取值</strong>。书里的例子：ξ 要是有 P、Q、R 三个取值，那么 (ξ̄) 就是 (P, Q, R)——整份清单一起拿来用，不是从中挑一个。它和第 3 节 (TT–T) 里那个横杠没有关系：那个横在两个字母中间，是”这一行为假”的占位；这道横线盖在字母顶上。</p>
 <p>三个部件，逐个拆：</p>
 <ul>
-<li><strong>p̄</strong>＝所有基本命题的变项（语言的地基库存）；</li>
-<li><strong>ξ̄</strong>＝任一以命题为值的变项（任意一组命题）；</li>
-<li><strong>N(ξ̄)</strong>＝对 ξ̄ 的<strong>全体值做联合否定</strong>——谢弗运算的一般化：N(p, q)＝”既非 p 也非 q”。</li>
+<li><strong>p̄</strong>＝变项 p 戴上横线，也就是全部基本命题一起拿来（有的译本把基本命题叫”原子命题”），这是造句的原材料；</li>
+<li><strong>ξ̄</strong>＝任意挑出的一组命题。可以是几个基本命题，也可以是前几步已经造出来的复合命题。怎么挑都行（5.501）：直接点名、给一个函数、或者给一条生成规则；</li>
+<li><strong>N(ξ̄)</strong>＝把这一组命题整个否定掉，也就是它们全都不成立（5.502）。这是第 7 节那条竖线的推广，5.51 给了最小的两种情形：ξ 只有一个取值 p 时，N(ξ̄)＝∼p；有两个取值 p、q 时，N(ξ̄)＝∼p . ∼q，也就是 p | q。</li>
 </ul>
 <p>它如何覆盖一切？三个还原式：</p>
 <ul>
@@ -1031,7 +1037,7 @@
 <li><strong>p ∨ q ＝ N(N(p, q))</strong>（先联合否定，再否定回来）</li>
 <li><strong>p ∧ q ＝ N(N(p), N(q))</strong></li>
 </ul>
-<p>非、或、且、如果、等价——全部由 N 加迭代生成。所以 6.001：<strong>每个命题都是 N′(ξ̄) 对基本命题逐次应用的结果</strong>。6.01 给出运算的一般形式：<code>Ω′(η̄) ＝ [ξ̄, N(ξ̄)]′(η̄)（＝[η̄, ξ̄, N(ξ̄)]）</code>——“从一个命题过渡到另一个命题”的最一般形式。量词命题（”所有””某个”）也在 5.5 以下被纳入同一处理，最终都归入这个格式。</p>
+<p>非、或、且、如果、等价——全部由 N 加迭代生成。再对照第 8 节的形式级数 [a, x, O′x]（起点、任意一项、下一项）：第一格 p̄ 是起点，第二格 ξ̄ 是造到任意一步时手头的那组命题，第三格 N(ξ̄) 是下一项，也就是把这组命题整个否定之后得到的东西。所以 〔p̄, ξ̄, N(ξ̄)〕 的白话读法是：<strong>任何一个有意义的命题，都是从全部基本命题出发，反复挑出一组命题做联合否定，一步一步造出来的</strong>（6.001）。6.01 给出运算的一般形式：<code>Ω′(η̄) ＝ [ξ̄, N(ξ̄)]′(η̄)（＝[η̄, ξ̄, N(ξ̄)]）</code>——“从一个命题过渡到另一个命题”的最一般形式。量词命题（”所有””某个”）也在 5.5 以下被纳入同一处理，最终都归入这个格式。</p>
 <p><strong>例子</strong>：设 p＝”下雨”，q＝”刮风”，只用 N 一种零件：N(p, q)＝”既不下雨也不刮风”；套一层 N(N(p, q))＝”下雨或刮风”；另一条路 N(N(p), N(q))＝”并非不下雨、并非不刮风”＝”下雨且刮风”。∨、∧、∼ 三种联结词全由一个 N 变出——所以只消这一条规则加”逐次应用”，可说的一切就被穷尽了。</p>
 <h3 id="11-意外的果实：算术（6-02–6-031）"><a href="#11-意外的果实：算术（6-02–6-031）" class="headerlink" title="11. 意外的果实：算术（6.02–6.031）"></a>11. 意外的果实：算术（6.02–6.031）</h3><p>给出命题的一般形式后，维特根斯坦顺手把<strong>数</strong>也造了出来——数是<strong>运算的指数</strong>（6.021：做几次运算）。6.02 的定义：</p>
 <p><code>x ＝ Ω⁰′x (Def.)</code>，<code>Ω′Ω^ν′x ＝ Ω^(ν+1)′x (Def.)</code></p>
@@ -1071,7 +1077,7 @@
     <div class='new-meta-box'>
       
         
-          <div class="new-meta-item date" itemprop="dateUpdated" datetime="2026-12-07T14:14:22+08:00">
+          <div class="new-meta-item date" itemprop="dateUpdated" datetime="2026-12-07T14:27:30+08:00">
   <a class='notlink'>
     <i class="fas fa-clock" aria-hidden="true"></i>
     <p>更新于 2026年12月7日</p>
