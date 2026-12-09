@@ -65,6 +65,11 @@ if [ "$EMPTY" != "0" ]; then
   done
 fi
 
+# 推送前内容核对 (2026-12-08): 改动过的文章必须真的重新生成了才推送
+if [ -f tools/publish.py ]; then
+  python3 tools/publish.py --pre-check || exit 1
+fi
+
 echo "=== deploy ==="
 npx hexo deploy 2>&1 | tail -1
 echo "✅ 完成。线上传播延迟 2-3 分钟 (GitHub Pages), lucifer CDN max-age 600s。"
