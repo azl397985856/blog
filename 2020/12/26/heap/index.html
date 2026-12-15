@@ -523,7 +523,7 @@
 <p>这个技巧我自己称之为<strong>多路归并</strong>（实现想不到什么好的名字），我也会在后面的<strong>三个技巧</strong>也会对此方法使用堆来优化。</p>
 <p>由于这里的指针是动态的，指针的数量其实和题目给的 primes 数组长度一致。因此实际上，我们可以使用记忆化递归的形式来完成，<strong>递归体和递归栈分别维护一个迭代变量即可</strong>。而这道题其实可以看出是一个状态机，因此使用动态规划来解决是符合直觉的。而这里，介绍一种堆的解法，相比于动态规划，个人认为更简单和符合直觉。</p>
 <blockquote>
-<p>关于状态机，我这里有一篇文章<a href="https://lucifer.ren/blog/2020/01/12/1262.greatest-sum-divisible-by-three/" title="原来状态机也可以用来刷 LeetCode？">原来状态机也可以用来刷 LeetCode？</a>，大家可以参考一下哦。</p>
+<p>关于状态机，我这里有一篇文章<a href="https://lucifer.ren/blog/2020/01/05/1262.greatest-sum-divisible-by-three/" title="原来状态机也可以用来刷 LeetCode？">原来状态机也可以用来刷 LeetCode？</a>，大家可以参考一下哦。</p>
 </blockquote>
 <p>实际上，我们可以<strong>动态</strong>维护一个当前最小的超级丑数。找到第一个， 我们将其移除，再找<strong>下一个当前最小的超级丑数</strong>（也就是全局第二小的超级丑数）。这样经过 n 轮，我们就得到了第 n 小的超级丑数。这种动态维护极值的场景正是堆的用武之地。</p>
 <blockquote>
@@ -681,10 +681,10 @@
     <div class='new-meta-box'>
       
         
-          <div class="new-meta-item date" itemprop="dateUpdated" datetime="2023-01-05T20:24:49+08:00">
+          <div class="new-meta-item date" itemprop="dateUpdated" datetime="2026-12-15T22:34:16+08:00">
   <a class='notlink'>
     <i class="fas fa-clock" aria-hidden="true"></i>
-    <p>更新于 2023年1月5日</p>
+    <p>更新于 2026年12月15日</p>
   </a>
 </div>
 

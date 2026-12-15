@@ -366,7 +366,7 @@
         <span class="post-meta-item-icon">
           <i class="fa fa-keyboard"></i>
           <span class="post-meta-item-text">  字数统计: </span>
-          <span class="post-count">7.1k字</span>
+          <span class="post-count">5.5k字</span>
         </span>
       </span>
       &nbsp; | &nbsp;
@@ -374,7 +374,7 @@
         <span class="post-meta-item-icon">
           <i class="fa fa-hourglass-half"></i>
           <span class="post-meta-item-text">  阅读时长≈</span>
-          <span class="post-count">26分</span>
+          <span class="post-count">21分</span>
         </span>
       </span>
     </div>
@@ -392,11 +392,11 @@
 
   <section class="article typo">
     <div class="article-entry" itemprop="articleBody">
-      <p>在 <a href="https://lucifer.ren/blog/2025/02/16/web3-wallet/" title="Web3 的入口 - 区块链钱包">《Web3 的入口 - 区块链钱包》</a> 的结尾，我立过一个 flag：钱包开发的细节还没讲，留言多就专门写一篇。一年半过去了，留言不算多，但这个债我一直记着——毕竟在 web3 圈子混，欠的债是要还的，我只是不想用私钥签名赖账。</p>
-<p>那篇文章留了三个没讲清楚的尾巴：私钥到底从哪来？助记词怎么就变成了一串钥匙？地址又是怎么从公钥变出来的？而且为了教学方便，旧文的示例里把公钥直接当地址用（就是 <code>get_address()</code> 里返回的那串 hex），真实的推导根本不是这么回事，本文就来补上这一课。</p>
-<p>先把全程的路线图亮出来，你可以把它当成一次”寻根之旅”：一串随机数从出生（熵），到翻译成人话（助记词），磨成始祖（种子），繁衍出一族后代（私钥），最后领到能晒出来的门牌号（地址）。这条链是：</p>
-<p><strong>熵 → 助记词 → 种子 → 派生路径 → 私钥 → 公钥 → 地址</strong></p>
-<p>只有走完这条线，你才能真正理解那句听起来很魔法的话——“同一套助记词能同时管理以太坊、比特币、Solana 上无数个钱包”。这不是魔法，是三份 BIP 规范（BIP39、BIP32、BIP44）叠出来的组合技。本文全程代码驱动，每一段代码都是我真实跑过的，老规矩，建议你跟着敲一遍。</p>
+      <p>在 <a href="https://lucifer.ren/blog/2025/02/16/web3-wallet/" title="Web3 的入口 - 区块链钱包">《Web3 的入口 - 区块链钱包》</a> 的结尾说过，钱包开发的细节要专门写一篇，这篇补上。</p>
+<p>那篇文章留了三个没讲清楚的问题：私钥从哪来？助记词怎么变成私钥？地址怎么从公钥算出来？而且旧文的示例里把公钥直接当地址用（就是 <code>get_address()</code> 里返回的那串 hex），真实的推导不是这样，本文补上。</p>
+<p>全程的路线是：</p>
+<p>熵 → 助记词 → 种子 → 派生路径 → 私钥 → 公钥 → 地址</p>
+<p>“同一套助记词能同时管理以太坊、比特币、Solana 上无数个钱包”，靠的就是这条线，依据是三份 BIP 规范（BIP39、BIP32、BIP44）。本文全程代码驱动，每段代码我都真实跑过，建议跟着敲一遍。</p>
       
         <div class="readmore">
           <a href="/blog/2026/11/01/web3-wallet-dev/" class="flat-box">

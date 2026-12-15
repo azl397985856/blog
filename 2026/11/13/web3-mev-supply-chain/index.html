@@ -361,7 +361,7 @@
         <span class="post-meta-item-icon">
           <i class="fa fa-keyboard"></i>
           <span class="post-meta-item-text">  字数统计: </span>
-          <span class="post-count">7k字</span>
+          <span class="post-count">4.7k字</span>
         </span>
       </span>
       &nbsp; | &nbsp;
@@ -369,7 +369,7 @@
         <span class="post-meta-item-icon">
           <i class="fa fa-hourglass-half"></i>
           <span class="post-meta-item-text">  阅读时长≈</span>
-          <span class="post-count">25分</span>
+          <span class="post-count">18分</span>
         </span>
       </span>
     </div>
@@ -387,85 +387,69 @@
 
     <section class="article typo">
       <div class="article-entry" itemprop="articleBody">
-        <p>上一篇<a href="https://lucifer.ren/blog/2025/07/06/web3-mev/" title="Web3 的 Anti MEV：深入剖析“夹”与反制之道">《Web3 的 Anti MEV：深入剖析“夹”与反制之道》</a>我们抓了个现行：攻击者扫 mempool——所有已发出、还没被打包上链的交易都先在这条“公共候单大厅”里排队，内容人人可见，运作细节前置篇讲过——插抢跑交易、夹走 40 USDT（锚定美元的稳定币，约 1 USDT 兑 1 美元），全程都在“矿工”的眼皮底下完成。但你可能隐约察觉到一个时代错误——那篇文章里的主角，叫<strong>矿工</strong>。</p>
-<p>问题是，2022 年 9 月以太坊合并（The Merge）转入 PoS 之后，链上已经没有矿工了。出块不再靠算力硬拼，改成“押 32 ETH（以太坊网络自己的币）押金，每 12 秒摇号抽一位验证者当值”。于是两个更尖锐的问题冒了出来：现在到底谁在排序交易？三明治们攫取的 MEV，又被谁分走了？</p>
-<p>一句话剧透：排序权被拆成了一条四个工种的流水线——Searcher 蹲点捕猎、Builder 打包报价、Relay 中转担保、Validator 签字收钱，每 12 秒办一场拍卖决定这个 slot 归谁。<strong>以前夹你的是一个矿工，现在夹你的是一条流水线。</strong>顺带说一句，你常听说的 blob（区块里新开的一节“行李车厢”，专门装 L2 的交易数据）——让 L2（架在以太坊之上、替主网分担交易量的第二层网络）转账只要几分钱的那位——和这套流水线共享同一个”稀缺资源交给市场拍卖”的思想，但那是另一篇的主角（见文末相关阅读），本文只讲流水线。</p>
-<p>老规矩，代码驱动：本文用一段可直接运行的 Python 模拟，把一场 MEV-Boost 拍卖的分账跑给你看。</p>
+        <p>上一篇<a href="https://lucifer.ren/blog/2025/07/06/web3-mev/" title="Web3 的 Anti MEV：深入剖析“夹”与反制之道">《Web3 的 Anti MEV：深入剖析“夹”与反制之道》</a>模拟了一次三明治攻击：攻击者盯着 mempool（所有已发出、还没被打包上链的交易都先放在这里，内容人人可见），往里插抢跑交易，夹走 40 USDT（锚定美元的稳定币，约 1 USDT 兑 1 美元），运作细节那一篇讲过。整个过程矿工都看得见。那篇文章里的出块人，还叫矿工。</p>
+<p>问题是，2022 年 9 月以太坊合并（The Merge）转入 PoS（权益证明）之后，链上已经没有矿工了。出块不再靠算力竞争，改成先质押 32 ETH（以太坊网络自己的币），每 12 秒随机选一位验证者出块。于是有了两个问题：现在到底谁在排序交易？三明治赚走的 MEV，又被谁分走了？</p>
+<p>答案：排序权被拆成了四个角色，Searcher 找机会、Builder 打包报价、Relay 中转担保、Validator 签字收钱，每 12 秒办一场拍卖，决定这个位置归谁。你常听说的 blob（让 L2 转账只要几分钱的那次升级，L2 是架在以太坊之上、替主网分担交易量的第二层网络）用的是同一个思路，都把稀缺资源交给拍卖，那部分是另一篇的内容，见文末相关阅读。</p>
+<p>本文用一段可直接运行的 Python 模拟，把一场 MEV-Boost 拍卖的分账跑一遍。</p>
 <a id="more"></a>
-<h2 id="合并之前：夹你的人叫矿工"><a href="#合并之前：夹你的人叫矿工" class="headerlink" title="合并之前：夹你的人叫矿工"></a>合并之前：夹你的人叫矿工</h2><p>先别急，要讲清楚“变了什么”，得先记住“原来长什么样”。</p>
-<p>合并之前，以太坊和比特币一样是 PoW（工作量证明）。玩法很简单粗暴：<strong>一群矿工用算力赛跑，抢记账权</strong>。系统出一道超难的数学题，谁先算出答案（找到那个合法的 nonce——可以理解成那个唯一的“幸运数字”），谁就赢下这个块的记账权，拿走块奖励和手续费。</p>
-<p>你琢磨一下这个过程：全世界几万台矿机盯着同一道题疯狂内卷，最后只有一个赢家。像一场比谁手速快的抢答赛，奖品是记账权——只不过参赛者拼的不是脑瓜子，是电费和矿机。</p>
-<p>画个重点：<strong>矿工赢下记账权之后，不但决定哪些交易能装进块里，还决定这些交易的先后顺序。</strong>打包和排序，两样权力捏在同一个人手里。所以他想夹你就顺手夹你，想抢跑就自己抢跑——上一篇那批三明治主角，就是从矿工群体里长出来的。MEV 当年的全称叫 <strong>Miner</strong> Extractable Value，“矿工”可提取价值，名副其实。顺带一提，以太坊官方文档对 MEV 的定义看<a href="https://ethereum.org/zh/developers/docs/mev/" title="最大可提取价值 (MEV)" target="_blank" rel="noopener">这里</a>。</p>
-<p>PoW 的问题也摆在明面上：费电、慢，安全性全靠算力军备竞赛——你想搞垮网络？行，先买下全网一大半的矿机。</p>
-<h2 id="合并之后：改成“押金-摇号”"><a href="#合并之后：改成“押金-摇号”" class="headerlink" title="合并之后：改成“押金 + 摇号”"></a>合并之后：改成“押金 + 摇号”</h2><p>2022 年 9 月，The Merge，以太坊切换到 PoS（权益证明）。出块逻辑从“赛跑”变成了“押金 + 摇号”，我们一步一步拆：</p>
+<h2 id="合并之前：矿工出块"><a href="#合并之前：矿工出块" class="headerlink" title="合并之前：矿工出块"></a>合并之前：矿工出块</h2><p>合并之前，以太坊和比特币一样是 PoW（工作量证明）：全网矿机比谁先算出一道难题的答案，也就是找到一个合法的 nonce（区块里专门用来调哈希的数），赢家拿到这个块的出块权、块奖励和手续费。</p>
+<p>矿工拿到出块权，同时就决定了哪些交易能进块、这些交易的先后顺序。上一篇里的三明治，靠的就是这个顺序权。MEV 当年的全称叫 Miner Extractable Value，矿工可提取价值。以太坊官方文档对 MEV 的定义看<a href="https://ethereum.org/zh/developers/docs/mev/" title="最大可提取价值 (MEV)" target="_blank" rel="noopener">这里</a>。</p>
+<p>PoW 的问题是费电，安全性也要靠算力堆出来：想搞垮网络，先得买下全网一大半的算力。</p>
+<h2 id="合并之后：改成质押加随机抽取"><a href="#合并之后：改成质押加随机抽取" class="headerlink" title="合并之后：改成质押加随机抽取"></a>合并之后：改成质押加随机抽取</h2><p>合并之后，出块逻辑变成三步：</p>
 <ul>
-<li><strong>第一步：交押金拿资格。</strong> 想参与出块，先质押 32 ETH。这钱是干什么的？<strong>保证金</strong>。像出摊先交押金办执照，规矩明码标价：你敢作恶（比如给两个分叉同时签名），押金直接罚没（slashing）——不是罚款，是当场销毁。</li>
-<li><strong>第二步：每 12 秒摇一次号。</strong> 12 秒一个 slot，这是以太坊的出块心跳，32 个 slot 组成一个 epoch（约 6.4 分钟）。每个 slot 开场，协议通过 RANDAO（由验证者们预先提交的随机数种子共同搅出来的随机数）从活跃验证者集合里抽出一位当 proposer——出块人。</li>
-<li><strong>第三步：其他人投票。</strong> 没被抽中的验证者也不是白坐着，抽取出的验证者委员会对 proposer 的区块进行 attest（证明），票数够了区块才算最终确认。</li>
+<li><strong>第一步，先质押</strong>：想参与出块，先质押 32 ETH。作恶（比如给两个分叉同时签名）会被罚没（slashing），这笔 ETH 直接销毁，没人收得到。</li>
+<li><strong>第二步，每 12 秒随机选一位出块人</strong>：12 秒一个 slot，32 个 slot 组成一个 epoch（约 6.4 分钟）。每个 slot 开始，协议用 RANDAO（由验证者们预先提交的随机数种子混合出来的随机数）从活跃验证者里抽出一位当 proposer（出块人）。</li>
+<li><strong>第三步，其他人投票</strong>：没被抽中的验证者组成委员会，对 proposer 的区块做 attest（证明），票数够了区块才算最终确认。</li>
 </ul>
-<p>你被摇中了，才有活干；没摇中，这 12 秒与你无关。</p>
-<h3 id="到底变了什么？逐条说"><a href="#到底变了什么？逐条说" class="headerlink" title="到底变了什么？逐条说"></a>到底变了什么？逐条说</h3><p>你可能要问了：不就换个出块方式吗，跟 MEV 有啥关系？</p>
-<p>关系大了。画个重点，PoW 换成 PoS，一共换了四样东西：</p>
-<p><strong>① 出块的人换了。</strong> 从“常年握着大算力、7×24 小时蹲在池子边（池子：把两种代币锁在一起、按公式自动报价的链上兑换柜台，<a href="https://lucifer.ren/blog/2025/03/28/web3-swap-staking/" title="Web3 金融的基石 - Swap 和 Staking">《Web3 金融的基石 - Swap 和 Staking》</a>细讲过）的职业矿工”，变成“每 12 秒临时轮值一次的普通验证者”——可能就是你家里一台跑着验证节点的小机器。听起来，夹子的门槛好像消失了？</p>
-<p><strong>② 但轮值者既没能力也没时间夹你。</strong> 你琢磨一下：一个 slot 只有 12 秒，摇号摇到你，可能几个月才轮上一次。扫描 mempool、监控 DEX（去中心化交易所——没有挂牌撮合，兑换直接发生在上面说的池子里）价差、排交易顺序、拼低延迟网络——这些脏活根本来不及干，一台家用机器也干不过专业机构。于是排序的活儿，<strong>外包出去了</strong>。</p>
-<p><strong>③ MEV 从“顺手赚的外快”变成一条产业链。</strong> 以前矿工一肩挑：找机会、打包、排序、上链全是自己干，MEV 是矿工的副业。现在拆成四个专业工种：Searcher 找机会、Builder 打包、Relay 中转担保、Validator 收最高出价。夹子从副业变成了流水线上的标准工位。</p>
-<p><strong>④ 安全性的来源换了。</strong> 以前靠“算力竞赛”——攻击网络的成本是买矿机，买了还能转卖；现在靠“押金 + 罚没”——攻击成本是质押金，作恶被抓是直接烧掉。想让链停摆？先想想愿不愿意往火里扔几十个亿。</p>
-<p>一句话点题：<strong>以前夹你的是一个矿工，现在夹你的是一条流水线。</strong>流水线长什么样，下一节拆开看。</p>
-<p><img src="https://lucifer.ren/blog/images/web3/mev-pow-vs-pos.png" alt="PoW 与 PoS 的出块方式对比：左边算力赛跑人人能夹你，右边押金摇号轮流当值"></p>
-<h3 id="当值者的活儿，朴素得惊人"><a href="#当值者的活儿，朴素得惊人" class="headerlink" title="当值者的活儿，朴素得惊人"></a>当值者的活儿，朴素得惊人</h3><p>听起来 proposer 责任重大？实际上他的活儿朴素得吓人：<strong>从收到的候选区块里挑一个“最好”的，签个名，广播</strong>。签名，就完事了。</p>
-<p>那组装区块呢——扫描交易、排排序、塞点 MEV 这些“脏活”呢？答案是：默认情况下，proposer <strong>不自己干</strong>，全部外包出去了。为什么会演化成这样，还得从 MEV 的军备竞赛说起。</p>
-<h2 id="MEV-供应链：四个角色一台戏"><a href="#MEV-供应链：四个角色一台戏" class="headerlink" title="MEV 供应链：四个角色一台戏"></a>MEV 供应链：四个角色一台戏</h2><p>随着 DeFi（去中心化金融——把兑换、借贷这些金融服务直接搬到链上，<a href="https://lucifer.ren/blog/2025/08/14/web3-defi/" title="探索 DeFi 借贷与收益率交易的无限潜力">站内的 DeFi 一篇</a>有展开）发展，MEV 的提取越来越专业：拼的是低延迟网络、私人订单流、复杂的排序算法——一台家用验证机根本竞争不过专业机构。你琢磨一下，如果放任每个验证者为了 MEV 自建全套基础设施，结果必然是：<strong>共识层被 MEV 业务绑架，小验证者出局，staking（质押——把币锁进网络、换取参与出块和收益的资格，<a href="https://lucifer.ren/blog/2025/03/28/web3-swap-staking/" title="Web3 金融的基石 - Swap 和 Staking">Swap 一文</a>讲过）向巨头集中</strong>。</p>
-<p>于是社区在协议外做了一个设计决策：<strong>PBS（Proposer-Builder Separation，提议者-构建者分离）</strong>——把“排序权”从共识层剥离出去，拆成四个角色分工协作。用开餐厅打比方：老板（验证者）不再自己研究菜单，把厨房整个外包出去，自己只管端盘子和收钱——“决定上什么菜”和“端盘子”，分开。</p>
-<h3 id="Searcher：蹲点的职业黄牛"><a href="#Searcher：蹲点的职业黄牛" class="headerlink" title="Searcher：蹲点的职业黄牛"></a>Searcher：蹲点的职业黄牛</h3><p>Searcher（搜索者）就是上一篇里那批人的现代形态：扫描 mempool、监控 DEX 价差、盯着借贷协议的清算机会（借款人抵押品不够值钱时被强制变卖，动手清算的人赚一笔罚金），一旦发现猎物，构造出一个 <strong>bundle（原子包）</strong>——若干笔交易捆在一起提交，<strong>要么全部执行，要么全部回滚</strong>。</p>
-<p>bundle 的原子性是 Searcher 利润保障的关键。上一篇里攻击者最怕什么？怕“抢跑交易被别人插队”，夹到一半夹崩了。在 bundle 里这个问题不存在——包内任何一笔交易失败，整个包从链上状态的角度看等于没发生过。像黄牛组团倒票，票款全齐才交割，缺一张整单作废：Searcher 不会亏本金，最多损失点 gas——链上的手续费，类似转账要付的“跑腿费”。</p>
-<h3 id="Builder：包工头"><a href="#Builder：包工头" class="headerlink" title="Builder：包工头"></a>Builder：包工头</h3><p>Builder（构建者）干的是包工头的活：大量收集各家 Searcher 的 bundle，再混上普通用户的交易，组装成“<strong>利润最大的区块</strong>”，然后向 proposer 报价。</p>
-<p>报价逻辑很直白：这个区块里能提取的 MEV，大头通过出价返还给 proposer——出价越高，中标的概率越大。Builder 自己只留个零头（现实里头部 Builder 之间是贴身肉搏，利润率薄得像纸）。</p>
-<h3 id="Relay：不站队的担保快递柜"><a href="#Relay：不站队的担保快递柜" class="headerlink" title="Relay：不站队的担保快递柜"></a>Relay：不站队的担保快递柜</h3><p>Relay（中继）是 Builder 和 proposer 之间的中间人。先别急，这个角色解决的是一个信任死结：proposer 怎么敢在<strong>没见过区块内容</strong>的情况下签名？万一区块是无效的、害我被罚没押金呢？万一它偷了我的 MEV 呢？</p>
-<p>Relay 的做法像快递柜带担保验货：<strong>先验证 Builder 的报价和区块的有效性</strong>（区块无效会害 proposer 被罚没质押金，所以它必须验），然后只把“出价金额 + 区块哈希”递给 proposer（哈希相当于区块内容的指纹）。proposer 对着报价签名——此时他签的是个“盲盒”，签名之后 Relay 才公开区块完整内容。这个“先报价、后验货”的流程保护了双方：proposer 不被骗签无效区块，Builder 的策略在签名前也不会泄露。</p>
-<h3 id="Validator-Proposer：只管收钱的当值房东"><a href="#Validator-Proposer：只管收钱的当值房东" class="headerlink" title="Validator/Proposer：只管收钱的当值房东"></a>Validator/Proposer：只管收钱的当值房东</h3><p>最后是共识层的验证者。轮到他出块的那 12 秒，他什么都不用干，<strong>看谁报价高就签谁的头</strong>——像收租的甲方一样在出价列表里挑数字最大的那个。MEV 的大头以出价的形式流向他，而他不承担任何 MEV 竞争的成本。</p>
-<h3 id="串起来看这条流水线"><a href="#串起来看这条流水线" class="headerlink" title="串起来看这条流水线"></a>串起来看这条流水线</h3><figure class="highlight plain"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br></pre></td><td class="code"><pre><span class="line">Searcher（找 MEV，造 bundle）</span><br><span class="line">      │ bundle</span><br><span class="line">      ▼</span><br><span class="line">Builder（组区块，出高价）</span><br><span class="line">      │ 报价 + 区块哈希</span><br><span class="line">      ▼</span><br><span class="line">Relay（验货，当中立信箱）</span><br><span class="line">      │ 最高报价</span><br><span class="line">      ▼</span><br><span class="line">Validator/Proposer（盲签，收钱）</span><br></pre></td></tr></table></figure>
-<p><img src="https://lucifer.ren/blog/images/web3/mev-supply-chain.png" alt="MEV 供应链四角色流水线：bundle 沿管道流动，出价的大头流向 Validator"></p>
-<p>PBS 的本质是<strong>把共识层和 MEV 解耦</strong>：验证者只需要“老实签名”这一种朴素能力就能吃到大额 MEV，不需要去卷低延迟网络和排序算法。共识层的激励保持简单，就不会为了 MEV 而复杂化、中心化——这就是协议设计者想要的效果。</p>
-<h2 id="MEV-Boost：事实上的标配"><a href="#MEV-Boost：事实上的标配" class="headerlink" title="MEV-Boost：事实上的标配"></a>MEV-Boost：事实上的标配</h2><p>先别急，你可能想在文档里找一个叫“PBS”的协议开关——找不到。PBS 目前不是以太坊协议内置的，而是通过一个链下 sidecar 软件实现的：<strong>MEV-Boost</strong>——由 Flashbots 主导开发的开源软件，验证者把它跑在共识客户端旁边，它负责连接各个 Relay、拿报价、提交签名。上一篇里提到的 Flashbots 私人交易通道（MEV-Relay），如今就演进成了这套体系的一部分。</p>
-<p>规模有多大？据 <a href="https://mevboost.pics" target="_blank" rel="noopener">mevboost.pics</a> 统计，<strong>截至写作时，约 90% 的以太坊区块经由 MEV-Boost 中标出块</strong>。也就是说，绝大多数验证者早就接受了“我签字、别人排序”的分工——一个不跑 MEV-Boost 的验证者每个 slot 都在给共识做慈善（本 slot 的 MEV-Boost 溢价约为本地出块的 26 倍，下面模拟会算给你看）。</p>
-<p>来，把一场拍卖完整跑一遍。我们要模拟的是：3 个 Builder 各自揣着搜刮来的 bundle 组块竞价，验证者手里还有个兜底选项——不装 MEV-Boost、自己本地出块——看看这 12 秒里的钱最终怎么分：</p>
+<h3 id="到底变了什么"><a href="#到底变了什么" class="headerlink" title="到底变了什么"></a>到底变了什么</h3><p>出块方式换了，跟 MEV 有什么关系？</p>
+<p>一共换了四样东西：</p>
+<ul>
+<li><p><strong>① 出块的人换了</strong>：从常年跑矿机的职业矿工，变成每 12 秒轮值一次的普通验证者，可能就是某个用户家里跑验证节点的一台小机器。</p>
+</li>
+<li><p><strong>② 轮值的人既没能力也没时间夹你</strong>：一个 slot 只有 12 秒，一个人可能几个月才轮上一次。扫描 mempool、监控 DEX（去中心化交易所，兑换直接发生在流动性池里，池子是把两种代币锁在一起、按公式自动报价的合约）价差、排交易顺序、拼低延迟网络，这些活一台家用机器干不过专业机构。于是排序的活外包出去了。</p>
+</li>
+<li><p><strong>③ MEV 从副业变成一条产业链</strong>：以前矿工一肩挑，找机会、打包、排序、上链全是自己干。现在拆成四个角色：Searcher 找机会、Builder 打包、Relay 中转担保、Validator 收最高出价。</p>
+</li>
+<li><p><strong>④ 安全性的来源换了</strong>：以前攻击网络的成本是买矿机，买了还能转卖；现在的成本是质押金，作恶被抓就直接销毁。</p>
+</li>
+</ul>
+<p><img src="https://lucifer.ren/blog/images/web3/mev-pow-vs-pos.png" alt="PoW 与 PoS 的出块方式对比：左边矿机比算力，右边验证者随机轮值"></p>
+<h3 id="当值者只做一件事"><a href="#当值者只做一件事" class="headerlink" title="当值者只做一件事"></a>当值者只做一件事</h3><p>proposer 的活只有一件：从收到的候选区块里挑一个最好的，签个名，广播出去。</p>
+<p>组装区块（扫描交易、排顺序）的活，proposer 默认不自己干，而是外包出去。原因在下一节。</p>
+<h2 id="MEV-供应链：四个角色"><a href="#MEV-供应链：四个角色" class="headerlink" title="MEV 供应链：四个角色"></a>MEV 供应链：四个角色</h2><p>随着 DeFi（去中心化金融，把兑换、借贷这些金融服务直接搬到链上，<a href="https://lucifer.ren/blog/2025/08/14/web3-defi/" title="探索 DeFi 借贷与收益率交易的无限潜力">站内的 DeFi 一篇</a>有展开）发展，MEV 的提取越来越专业，拼的是低延迟网络、私人订单流和排序算法。如果每个验证者都为了 MEV 自建一套这样的基础设施，结果是共识层被 MEV 绑架，小验证者出局，质押（staking，把币锁进网络换取出块资格，<a href="https://lucifer.ren/blog/2025/03/28/web3-swap-staking/" title="Web3 金融的基石 - Swap 和 Staking">Swap 一文</a>讲过）向巨头集中。</p>
+<p>于是有了 PBS（Proposer-Builder Separation，提议者-构建者分离）：把排序权从共识层剥离出去，拆成四个角色分工。</p>
+<h3 id="Searcher：找机会的人"><a href="#Searcher：找机会的人" class="headerlink" title="Searcher：找机会的人"></a>Searcher：找机会的人</h3><p>Searcher（搜索者）就是上一篇里夹你的那批人：扫描 mempool、监控 DEX 价差、盯着借贷协议的清算机会（借款人抵押品不够值钱时会被强制变卖，动手清算的人赚一笔罚金）。发现机会后，它构造一个 bundle：若干笔交易捆在一起提交，要么全部执行，要么全部回滚。</p>
+<p>上一篇里的攻击者最怕夹到一半被打断：买入成交了，卖出却没成。bundle 没有这个问题，包内任何一笔失败，整个包回滚，Searcher 最多白花点 gas（链上手续费）。</p>
+<h3 id="Builder：组装区块，出价"><a href="#Builder：组装区块，出价" class="headerlink" title="Builder：组装区块，出价"></a>Builder：组装区块，出价</h3><p>Builder（构建者）收集各家 Searcher 的 bundle，再混上普通用户的交易，组装成利润最大的区块，然后向 proposer 报价。</p>
+<p>区块里能提取的 MEV，大头通过出价给 proposer，出价越高越容易中标，Builder 自己只留一小部分。现实里头部 Builder 之间竞争激烈，利润率很薄。</p>
+<h3 id="Relay：验区块，传报价"><a href="#Relay：验区块，传报价" class="headerlink" title="Relay：验区块，传报价"></a>Relay：验区块，传报价</h3><p>Relay（中继）是 Builder 和 proposer 之间的中间人，解决的是一个信任问题。proposer 不敢在没见过区块内容的情况下签名，区块无效它会害自己被罚没质押金；Builder 也不愿在签名前交出区块内容，否则策略会被抄。</p>
+<p>Relay 的做法分两步。先验证 Builder 的区块有效、报价属实，然后只把出价金额和区块哈希交给 proposer。proposer 对着哈希签名，签完 Relay 才公开区块内容。哈希由区块内容算出，内容改一个字节哈希就对不上，所以 proposer 不会签到无效区块，Builder 的内容在签名前也不会泄露。</p>
+<h3 id="Validator：谁出价高就签谁"><a href="#Validator：谁出价高就签谁" class="headerlink" title="Validator：谁出价高就签谁"></a>Validator：谁出价高就签谁</h3><p>最后是共识层的验证者。轮到他出块的那 12 秒，他看谁报价高就签谁的区块头。MEV 的大头以出价的形式流向他，他不承担任何 MEV 竞争的成本。</p>
+<h3 id="串起来"><a href="#串起来" class="headerlink" title="串起来"></a>串起来</h3><figure class="highlight plain"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br></pre></td><td class="code"><pre><span class="line">Searcher（找 MEV，造 bundle）</span><br><span class="line">      │ bundle</span><br><span class="line">      ▼</span><br><span class="line">Builder（组区块，出高价）</span><br><span class="line">      │ 报价 + 区块哈希</span><br><span class="line">      ▼</span><br><span class="line">Relay（验货，当中立信箱）</span><br><span class="line">      │ 最高报价</span><br><span class="line">      ▼</span><br><span class="line">Validator/Proposer（盲签，收钱）</span><br></pre></td></tr></table></figure>
+<p><img src="https://lucifer.ren/blog/images/web3/mev-supply-chain.png" alt="MEV 供应链四个角色：bundle 从 Searcher 流向 Validator，出价的大头流向 Validator"></p>
+<p>PBS 做的事是把共识层和 MEV 解耦：验证者只要老实签名就能拿到 MEV 收入，共识层不用为了 MEV 变复杂，也不会因此中心化。</p>
+<h2 id="MEV-Boost：事实上的标配"><a href="#MEV-Boost：事实上的标配" class="headerlink" title="MEV-Boost：事实上的标配"></a>MEV-Boost：事实上的标配</h2><p>PBS 目前不是以太坊协议内置的，靠一个链下软件实现，叫 MEV-Boost。它是 Flashbots 主导开发的开源软件，验证者把它跑在共识客户端旁边，由它连接各个 Relay、拿报价、提交签名。上一篇里提到的 Flashbots 私人交易通道（MEV-Relay），现在就是这套体系的一部分。</p>
+<p>据 <a href="https://mevboost.pics" target="_blank" rel="noopener">mevboost.pics</a> 统计，截至写作时，约 90% 的以太坊区块经由 MEV-Boost 出块。也就是说，绝大多数验证者接受了”我签字、别人排序”的分工。原因在钱：不跑 MEV-Boost 的验证者只能本地出块，拿不到这部分出价，下面的模拟里两者差了 26 倍。</p>
+<p>把一场拍卖完整跑一遍。模拟的是：3 个 Builder 各自带着 bundle 组块出价，验证者还有一个兜底选项，不装 MEV-Boost、自己本地出块。看这 12 秒里的钱最后怎么分：</p>
 <figure class="highlight python"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br><span class="line">21</span><br><span class="line">22</span><br><span class="line">23</span><br><span class="line">24</span><br><span class="line">25</span><br><span class="line">26</span><br><span class="line">27</span><br><span class="line">28</span><br><span class="line">29</span><br><span class="line">30</span><br><span class="line">31</span><br><span class="line">32</span><br><span class="line">33</span><br><span class="line">34</span><br><span class="line">35</span><br><span class="line">36</span><br><span class="line">37</span><br><span class="line">38</span><br><span class="line">39</span><br><span class="line">40</span><br><span class="line">41</span><br><span class="line">42</span><br><span class="line">43</span><br><span class="line">44</span><br><span class="line">45</span><br><span class="line">46</span><br><span class="line">47</span><br><span class="line">48</span><br><span class="line">49</span><br><span class="line">50</span><br><span class="line">51</span><br><span class="line">52</span><br><span class="line">53</span><br><span class="line">54</span><br><span class="line">55</span><br><span class="line">56</span><br><span class="line">57</span><br><span class="line">58</span><br><span class="line">59</span><br><span class="line">60</span><br><span class="line">61</span><br><span class="line">62</span><br><span class="line">63</span><br><span class="line">64</span><br><span class="line">65</span><br><span class="line">66</span><br><span class="line">67</span><br><span class="line">68</span><br><span class="line">69</span><br><span class="line">70</span><br><span class="line">71</span><br><span class="line">72</span><br><span class="line">73</span><br><span class="line">74</span><br><span class="line">75</span><br><span class="line">76</span><br><span class="line">77</span><br><span class="line">78</span><br><span class="line">79</span><br><span class="line">80</span><br><span class="line">81</span><br><span class="line">82</span><br><span class="line">83</span><br><span class="line">84</span><br><span class="line">85</span><br><span class="line">86</span><br><span class="line">87</span><br><span class="line">88</span><br><span class="line">89</span><br><span class="line">90</span><br><span class="line">91</span><br></pre></td><td class="code"><pre><span class="line"><span class="string">"""</span></span><br><span class="line"><span class="string">MEV-Boost 拍卖模拟：3 个 Builder 为同一个 slot 竞价</span></span><br><span class="line"><span class="string">供应链分工：Searcher 捕猎 bundle -&gt; Builder 组装区块并出价 -&gt; Proposer 选最高价签名</span></span><br><span class="line"><span class="string">"""</span></span><br><span class="line"></span><br><span class="line"><span class="class"><span class="keyword">class</span> <span class="title">Bundle</span>:</span></span><br><span class="line">    <span class="string">"""Searcher 提交的原子包：要么全执行，要么全回滚——这是利润保障的关键"""</span></span><br><span class="line">    <span class="function"><span class="keyword">def</span> <span class="title">__init__</span><span class="params">(self, name, searcher, mev_value)</span>:</span></span><br><span class="line">        self.name = name</span><br><span class="line">        self.searcher = searcher    <span class="comment"># 提交者</span></span><br><span class="line">        self.mev_value = mev_value  <span class="comment"># 这个 bundle 能提取的总价值（ETH）</span></span><br><span class="line"></span><br><span class="line"><span class="class"><span class="keyword">class</span> <span class="title">Searcher</span>:</span></span><br><span class="line">    <span class="string">"""捕猎者：扫描 mempool / DEX 价差 / 清算机会，构造 bundle 卖给 Builder"""</span></span><br><span class="line">    <span class="function"><span class="keyword">def</span> <span class="title">__init__</span><span class="params">(self, name, keep_ratio)</span>:</span></span><br><span class="line">        self.name = name</span><br><span class="line">        self.keep_ratio = keep_ratio  <span class="comment"># bundle 价值中自己留下的比例，其余让渡给 Builder</span></span><br><span class="line">        self.profit = <span class="number">0.0</span></span><br><span class="line"></span><br><span class="line"><span class="class"><span class="keyword">class</span> <span class="title">Builder</span>:</span></span><br><span class="line">    <span class="string">"""打包商：收集 bundle 组装"利润最大的区块"，向 Proposer 报价"""</span></span><br><span class="line">    <span class="function"><span class="keyword">def</span> <span class="title">__init__</span><span class="params">(self, name, pass_ratio)</span>:</span></span><br><span class="line">        self.name = name</span><br><span class="line">        self.pass_ratio = pass_ratio  <span class="comment"># 收入中拿去出价（返还给 Proposer）的比例</span></span><br><span class="line">        self.bundles = []</span><br><span class="line"></span><br><span class="line">    <span class="function"><span class="keyword">def</span> <span class="title">build_and_bid</span><span class="params">(self, searchers)</span>:</span></span><br><span class="line">        <span class="comment"># 区块总 MEV = 所有 bundle 价值之和（真实世界还有 gas 小费，这里简化）</span></span><br><span class="line">        total_mev = sum(b.mev_value <span class="keyword">for</span> b <span class="keyword">in</span> self.bundles)</span><br><span class="line">        <span class="comment"># 结算：Searcher 留下 keep_ratio，Builder 收到让渡的部分</span></span><br><span class="line">        revenue = sum(b.mev_value * (<span class="number">1</span> - searchers[b.searcher].keep_ratio)</span><br><span class="line">                      <span class="keyword">for</span> b <span class="keyword">in</span> self.bundles)</span><br><span class="line">        <span class="comment"># 出价 = 收入的大头返给 Proposer，自己只留零头</span></span><br><span class="line">        bid = revenue * self.pass_ratio</span><br><span class="line">        <span class="keyword">return</span> total_mev, bid, revenue - bid</span><br><span class="line"></span><br><span class="line"><span class="comment"># ---- 参赛选手 ----</span></span><br><span class="line">searchers = &#123;</span><br><span class="line">    <span class="string">"套利犬"</span>:   Searcher(<span class="string">"套利犬"</span>, keep_ratio=<span class="number">0.12</span>),    <span class="comment"># 跨池搬砖的</span></span><br><span class="line">    <span class="string">"清算猎手"</span>: Searcher(<span class="string">"清算猎手"</span>, keep_ratio=<span class="number">0.15</span>),  <span class="comment"># 盯着借贷协议的</span></span><br><span class="line">    <span class="string">"夹子之魂"</span>: Searcher(<span class="string">"夹子之魂"</span>, keep_ratio=<span class="number">0.10</span>),  <span class="comment"># 就是上一篇那批人</span></span><br><span class="line">&#125;</span><br><span class="line"></span><br><span class="line">builders = [</span><br><span class="line">    Builder(<span class="string">"Builder A"</span>, pass_ratio=<span class="number">0.90</span>),</span><br><span class="line">    Builder(<span class="string">"Builder B"</span>, pass_ratio=<span class="number">0.92</span>),</span><br><span class="line">    Builder(<span class="string">"Builder C"</span>, pass_ratio=<span class="number">0.88</span>),</span><br><span class="line">]</span><br><span class="line"></span><br><span class="line"><span class="comment"># 不同 Builder 吸引到不同的订单流（bundle 价值单位：ETH）</span></span><br><span class="line">builders[<span class="number">0</span>].bundles = [Bundle(<span class="string">"b1"</span>, <span class="string">"套利犬"</span>, <span class="number">0.150</span>), Bundle(<span class="string">"b2"</span>, <span class="string">"夹子之魂"</span>, <span class="number">0.420</span>),</span><br><span class="line">                       Bundle(<span class="string">"b3"</span>, <span class="string">"套利犬"</span>, <span class="number">0.080</span>)]</span><br><span class="line">builders[<span class="number">1</span>].bundles = [Bundle(<span class="string">"b4"</span>, <span class="string">"清算猎手"</span>, <span class="number">0.300</span>), Bundle(<span class="string">"b5"</span>, <span class="string">"套利犬"</span>, <span class="number">0.210</span>)]</span><br><span class="line">builders[<span class="number">2</span>].bundles = [Bundle(<span class="string">"b6"</span>, <span class="string">"夹子之魂"</span>, <span class="number">0.050</span>), Bundle(<span class="string">"b7"</span>, <span class="string">"清算猎手"</span>, <span class="number">0.110</span>),</span><br><span class="line">                       Bundle(<span class="string">"b8"</span>, <span class="string">"套利犬"</span>, <span class="number">0.380</span>), Bundle(<span class="string">"b9"</span>, <span class="string">"套利犬"</span>, <span class="number">0.020</span>)]</span><br><span class="line"></span><br><span class="line">print(<span class="string">"=== 本 slot（12 秒）的 MEV-Boost 出块拍卖 ===\n"</span>)</span><br><span class="line"></span><br><span class="line">bids = &#123;&#125;</span><br><span class="line"><span class="keyword">for</span> builder <span class="keyword">in</span> builders:</span><br><span class="line">    total_mev, bid, retained = builder.build_and_bid(searchers)</span><br><span class="line">    bids[builder.name] = (bid, retained, total_mev)</span><br><span class="line">    print(<span class="string">f"<span class="subst">&#123;builder.name&#125;</span>: 收到 <span class="subst">&#123;len(builder.bundles)&#125;</span> 个 bundle, "</span></span><br><span class="line">          <span class="string">f"区块总 MEV <span class="subst">&#123;total_mev:<span class="number">.3</span>f&#125;</span> ETH, 报价 <span class="subst">&#123;bid:<span class="number">.4</span>f&#125;</span> ETH"</span>)</span><br><span class="line"></span><br><span class="line"><span class="comment"># Proposer 的兜底选项：不装 MEV-Boost，自己本地出块，只有 gas 小费可赚</span></span><br><span class="line">LOCAL_TIP = <span class="number">0.02</span></span><br><span class="line">bids[<span class="string">"本地出块(无 MEV-Boost)"</span>] = (LOCAL_TIP, <span class="number">0.0</span>, LOCAL_TIP)</span><br><span class="line">print(<span class="string">f"\n本地出块兜底: 只能赚 gas 小费 <span class="subst">&#123;LOCAL_TIP&#125;</span> ETH"</span>)</span><br><span class="line"></span><br><span class="line"><span class="comment"># Proposer 看谁报价高就签谁的头</span></span><br><span class="line">winner = max(bids, key=<span class="keyword">lambda</span> k: bids[k][<span class="number">0</span>])</span><br><span class="line">bid, retained, total_mev = bids[winner]</span><br><span class="line">print(<span class="string">f"\n&gt;&gt;&gt; Proposer 选了报价最高的: <span class="subst">&#123;winner&#125;</span> (<span class="subst">&#123;bid:<span class="number">.4</span>f&#125;</span> ETH)，签名广播\n"</span>)</span><br><span class="line"></span><br><span class="line">print(<span class="string">"=== 中标区块的分账 ==="</span>)</span><br><span class="line">print(<span class="string">f"Proposer 额外收入: <span class="subst">&#123;bid:<span class="number">.4</span>f&#125;</span> ETH（是本地出块的 <span class="subst">&#123;bid / LOCAL_TIP:<span class="number">.0</span>f&#125;</span> 倍）"</span>)</span><br><span class="line">print(<span class="string">f"Builder 留存:      <span class="subst">&#123;retained:<span class="number">.4</span>f&#125;</span> ETH"</span>)</span><br><span class="line">print(<span class="string">f"区块总 MEV:        <span class="subst">&#123;total_mev:<span class="number">.3</span>f&#125;</span> ETH"</span>)</span><br><span class="line"></span><br><span class="line"><span class="comment"># 只有中标 Builder 区块里的 bundle 会被真正执行，对应 Searcher 才落袋</span></span><br><span class="line">winner_builder = next((b <span class="keyword">for</span> b <span class="keyword">in</span> builders <span class="keyword">if</span> b.name == winner), <span class="literal">None</span>)</span><br><span class="line">print(<span class="string">"\n=== 本 slot Searcher 的猎物落袋 ==="</span>)</span><br><span class="line"><span class="keyword">if</span> winner_builder <span class="keyword">is</span> <span class="literal">None</span>:</span><br><span class="line">    print(<span class="string">"Proposer 本地出块，Searcher 一无所获"</span>)</span><br><span class="line"><span class="keyword">else</span>:</span><br><span class="line">    <span class="keyword">for</span> bundle <span class="keyword">in</span> winner_builder.bundles:</span><br><span class="line">        s = searchers[bundle.searcher]</span><br><span class="line">        s.profit += bundle.mev_value * s.keep_ratio</span><br><span class="line">    <span class="keyword">for</span> s <span class="keyword">in</span> searchers.values():</span><br><span class="line">        print(<span class="string">f"Searcher「<span class="subst">&#123;s.name&#125;</span>」: <span class="subst">&#123;s.profit:<span class="number">.4</span>f&#125;</span> ETH"</span>)</span><br></pre></td></tr></table></figure>
-<p><strong>代码说明</strong>：</p>
-<p>先说直觉，整个模拟就是一场三层分成：Searcher 抓到猎物，让渡大头给 Builder 换“入选资格”；Builder 把区块卖出最高价，出价的大头给 proposer；proposer 只管签名。层层都是“我帮你赚钱，你分我大头”。对着代码看几个关键参数：</p>
+<p>代码说明：</p>
+<p>整个模拟是三层分成：Searcher 把 bundle 价值的大头让给 Builder，换进区块的资格；Builder 把区块卖出最高价，出价的大头给 proposer；proposer 只管签名。几个关键参数：</p>
 <ul>
 <li><strong>Bundle</strong>：Searcher 的原子包，<code>mev_value</code> 是这个包能提取的总 MEV。</li>
-<li><strong>Searcher</strong>：<code>keep_ratio</code> 是它从 bundle 价值里自己留下的比例（现实里大约 10%~15%，竞争使然），剩下的让渡给 Builder——这就是它购买“入选区块”资格的方式。</li>
+<li><strong>Searcher</strong>：<code>keep_ratio</code> 是它从 bundle 价值里自己留下的比例（现实里大约 10%~15%，竞争使然），剩下的让给 Builder，这是它换”入选区块”的方式。</li>
 <li><strong>Builder</strong>：<code>pass_ratio</code> 是收入中拿去出价返给 proposer 的比例（现实里头部 Builder 普遍在 90% 上下），剩下的 <code>revenue - bid</code> 是 Builder 留存。</li>
-<li><strong>拍卖逻辑</strong>：三个 Builder 各自组装、报价；proposer 还有一个兜底选项——不装 MEV-Boost、自己本地出块，但本地排序只能拿到 gas 小费。最后 <code>max</code> 一选，签名广播。</li>
-<li><strong>分账细节</strong>：只有<strong>中标 Builder</strong> 区块里的 bundle 会被执行，所以只有它的 Searcher 真正落袋——这就是 Searcher 们拼命把 bundle 同时投给多个 Builder 的原因。</li>
+<li><strong>拍卖逻辑</strong>：三个 Builder 各自组装、报价；proposer 还有一个兜底选项，不装 MEV-Boost、自己本地出块，但本地出块只能拿到 gas 小费。最后 <code>max</code> 一选，签名广播。</li>
+<li><strong>分账细节</strong>：只有中标 Builder 区块里的 bundle 会被执行，所以只有它的 Searcher 真正拿到钱，这也是 Searcher 把同一个 bundle 同时投给多个 Builder 的原因。</li>
 </ul>
-<p><strong>运行结果</strong>：</p>
+<p>运行结果：</p>
 <figure class="highlight plain"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br></pre></td><td class="code"><pre><span class="line">=== 本 slot（12 秒）的 MEV-Boost 出块拍卖 ===</span><br><span class="line"></span><br><span class="line">Builder A: 收到 3 个 bundle, 区块总 MEV 0.650 ETH, 报价 0.5224 ETH</span><br><span class="line">Builder B: 收到 2 个 bundle, 区块总 MEV 0.510 ETH, 报价 0.4046 ETH</span><br><span class="line">Builder C: 收到 4 个 bundle, 区块总 MEV 0.560 ETH, 报价 0.4316 ETH</span><br><span class="line"></span><br><span class="line">本地出块兜底: 只能赚 gas 小费 0.02 ETH</span><br><span class="line"></span><br><span class="line">&gt;&gt;&gt; Proposer 选了报价最高的: Builder A (0.5224 ETH)，签名广播</span><br><span class="line"></span><br><span class="line">=== 中标区块的分账 ===</span><br><span class="line">Proposer 额外收入: 0.5224 ETH（是本地出块的 26 倍）</span><br><span class="line">Builder 留存:      0.0580 ETH</span><br><span class="line">区块总 MEV:        0.650 ETH</span><br><span class="line"></span><br><span class="line">=== 本 slot Searcher 的猎物落袋 ===</span><br><span class="line">Searcher「套利犬」: 0.0276 ETH</span><br><span class="line">Searcher「清算猎手」: 0.0000 ETH</span><br><span class="line">Searcher「夹子之魂」: 0.0420 ETH</span><br></pre></td></tr></table></figure>
-<p>三组数字值得咀嚼：</p>
+<p>结果里有三个数：</p>
 <ul>
-<li>proposer 躺赚 0.5224 ETH，是本地出块的 26 倍——这就是 90% 验证者都装 MEV-Boost 的经济学解释，没人跟钱过不去；</li>
-<li>Builder A 留存 0.0580 ETH，约为区块总 MEV 的 9%——贴身肉搏的包工头，日子并不滋润；</li>
-<li>没中标的清算猎手一分钱没有，但也不亏本金——bundle 的原子性保证了他最多浪费点带宽。像黄牛蹲了一晚上没抢到票，顶多白熬个通宵。</li>
+<li>proposer 收到 0.5224 ETH，是本地出块的 26 倍，所以 90% 的验证者都装 MEV-Boost；</li>
+<li>Builder A 留存 0.0580 ETH，约为区块总 MEV 的 9%；</li>
+<li>没中标的清算 Searcher 一分钱没有，但也不亏本金，bundle 的原子性保证了这一点。</li>
 </ul>
-<h2 id="先用一场演唱会讲懂“夹”"><a href="#先用一场演唱会讲懂“夹”" class="headerlink" title="先用一场演唱会讲懂“夹”"></a>先用一场演唱会讲懂“夹”</h2><p>先别管池子、mempool 这些词，也不碰任何代码——就用一场演唱会，把“夹”这个字讲透。</p>
-<p>某歌手的演唱会太火，官方宣布：第二天上午 10 点加放 1000 张票，统一 1000 元一张。这种票历来的行情是：开抢几秒内一抢而空，之后只在二手市场流通，价格随行就市。黄牛小王盯上了这批票，他还打听到一个关键消息：有个大粉丝团约好了 10 点整进场，一口气要扫 100 张。这种“大买家一来、价格必涨”的票，就是黄牛眼里的头号猎物。</p>
-<p>小王的操作总共三步：</p>
-<ul>
-<li><strong>第一步：抢跑囤票。</strong> 9 点 59 分，他自己先按原价扫走 200 张，付出 200 × 1000 = 200000 元；</li>
-<li><strong>第二步：大单抬价。</strong> 10 点整，粉丝团的 100 张大单涌进来，把这批票的市场价从 1000 元直接顶到 1100 元；</li>
-<li><strong>第三步：反向卖出。</strong> 小王立刻把手里 200 张全部按 1090 元挂出——故意比市价低 10 元，为的是秒成交——瞬间清仓，收回 200 × 1090 = 218000 元。</li>
-</ul>
-<p>收入 218000 元，成本 200000 元，<strong>净赚 18000 元</strong>。全程只用了一次小学乘法和一次小学减法。</p>
-<p>这道题里藏着三句话，就是“夹”的全部秘密：</p>
-<ol>
-<li><strong>小王赚的每一分钱，都来自买家“比原价多付的钱”。</strong>他 200 张票平均每张多卖 90 元（1090 − 1000），200 × 90 正好等于 18000 元；而买家之所以肯多付，全拜粉丝团那张把市价顶到 1100 元的大单所赐——没有那张大单，小王囤的票只能原价割肉；</li>
-<li><strong>他敢抢在粉丝团前面囤票，是因为“知道”大单必到。</strong>在演唱会这个比喻里，这叫打听到内幕；而在链上，这根本不用打听——每一笔还没成交的买单，都会先躺进那条人人可见的“公共候单大厅”（行话叫 mempool，前置篇专门讲过），粉丝团“我要买 100 张”的委托刚一发出来，全城的黄牛就都看见了；</li>
-<li><strong>先囤票 → 等大单抬价 → 高价卖出</strong>，这三步在行话里叫“抢跑、等大户、反向卖出”，合起来就是标题里那个字：<strong>夹</strong>——粉丝团的大单被小王的两笔交易夹在中间，前一笔替他抬轿，后一笔替他收割。</li>
-</ol>
-<p>一句话点题：<strong>粉丝多付的钱 = 黄牛赚的钱，一分不多、一分不少。</strong>粉丝多掏的溢价没有凭空蒸发，只是从这个口袋，搬进了那个口袋。</p>
-<p>把这场演唱会原样搬进 Web3，角色一个不缺：门票换成 ETH，官方原价换成 Uniswap（目前最流行的去中心化交易所）池子里的实时报价，粉丝团的 100 张大单换成一笔 10000 USDT 的买入大单，黄牛小王换成 7×24 小时蹲守的机器人。<a href="https://lucifer.ren/blog/2025/07/06/web3-mev/" title="Web3 的 Anti MEV：深入剖析“夹”与反制之道">上一篇《Web3 的 Anti MEV：深入剖析“夹”与反制之道》</a>就用真实代码跑过一笔一模一样的账。下一节把这笔账按“每个时刻池子里还剩多少币”的口径精确重算一遍——那是进阶精确版，嫌算数啰嗦的话，记住上面那句“粉丝多付的钱 = 黄牛赚的钱”，直接跳到下一节末尾的结论也不影响后面阅读。</p>
-<h2 id="一张-40-美元的账单：跟着一笔被夹的交易走一遍"><a href="#一张-40-美元的账单：跟着一笔被夹的交易走一遍" class="headerlink" title="一张 40 美元的账单：跟着一笔被夹的交易走一遍"></a>一张 40 美元的账单：跟着一笔被夹的交易走一遍</h2><p>先给怕数学的读者一颗定心丸：看不懂下面的池子数字没关系，直接对照上一节的演唱会——<strong>抢跑买 2000 USDT = 小王囤 200 张票，反向卖出 = 小王清仓</strong>。这一节是进阶精确版，想跳过的话，只记一条结论就够：<strong>粉丝多付的钱 = 黄牛赚的钱</strong>。</p>
-<p>供应链讲的是”谁干活、谁分钱”，但你可能还是没看到最关键的一幕：<strong>钱是怎么从受害者口袋里漏出来的？</strong>上一篇我们模拟过一次完整的”夹”，攻击者毛利 40.08 USDT——这个数字不是天上掉下来的，现在把它一笔一笔对上。</p>
+<h2 id="一张-40-美元的账单：跟着一笔被夹的交易走一遍"><a href="#一张-40-美元的账单：跟着一笔被夹的交易走一遍" class="headerlink" title="一张 40 美元的账单：跟着一笔被夹的交易走一遍"></a>一张 40 美元的账单：跟着一笔被夹的交易走一遍</h2><p>供应链讲的是谁干活、谁分钱，还差一个关键问题：钱是怎么从用户口袋里出来的。上一篇模拟过一次完整的”夹”，攻击者毛利 40.08 USDT，这里按”每个时刻池子里还剩多少币”的口径一笔一笔对上。</p>
 <p>口径沿用上一篇：池子初始 1,000,000 USDT + 1,000 ETH，用户要买 10000 USDT 的 ETH，攻击者抢跑买 2000、等价格推高后卖出。四个时刻的池子状态：</p>
 <div class="table-container">
 <table>
@@ -505,8 +489,8 @@
 </tbody>
 </table>
 </div>
-<p>毛利 = 2040.08 − 2000 = <strong>40.08 USDT</strong>。再看受害者：如果没有攻击者插队，用户这 10000 USDT 能买到 <strong>9.900990</strong> ETH；被夹之后实际到手 <strong>9.861700</strong> ETH——凭空少了 0.039291 ETH，按成交价折合约 <strong>40.2 USDT</strong>。这笔“到手变少”的损失，行话叫<strong>滑点</strong>——你下单时看到的价格和实际成交价之间的差，<a href="https://lucifer.ren/blog/2025/03/28/web3-swap-staking/" title="Web3 金融的基石 - Swap 和 Staking">《Web3 金融的基石 - Swap 和 Staking》</a>讲过它的来龙去脉。攻击者的毛利和用户的滑点损失严丝合缝对上了：<strong>羊毛真的只出在羊身上，一分不多、一分不少。</strong></p>
-<p>最后一层：这 40 USDT 顺着流水线怎么分。按本文模拟同款的比例（Searcher 留 12%，Builder 把剩余的 90% 出价给 Validator）：</p>
+<p>毛利 = 2040.08 − 2000 = 40.08 USDT。再看用户：没有攻击者插队，这 10000 USDT 能买到 9.900990 ETH；被夹之后实际到手 9.861700 ETH，少了 0.039291 ETH，按成交价折合约 40.2 USDT。这笔到手变少的损失叫滑点：下单时看到的价格和实际成交价之间的差，<a href="https://lucifer.ren/blog/2025/03/28/web3-swap-staking/" title="Web3 金融的基石 - Swap 和 Staking">《Web3 金融的基石 - Swap 和 Staking》</a>讲过它的来龙去脉。攻击者的毛利和用户的滑点损失对上了。</p>
+<p>这 40 USDT 再顺着供应链分一遍，比例和上面的模拟一致（Searcher 留 12%，Builder 把剩余的 90% 出价给 Validator）：</p>
 <div class="table-container">
 <table>
 <thead>
@@ -535,8 +519,8 @@
 </tbody>
 </table>
 </div>
-<p>四行对上了。所以下次你在 DEX 成交完，盯着到手的数量嘀咕”怎么比页面估价少了 4%”——那 4% 没有消失，它顺着流水线向上走，最后变成某个验证者这个 slot 的拍卖出价。这就是”夹”的全貌：<strong>钱从你的成交滑点里漏出去，沿着一层层抽成，汇进拍下出块的赢家口袋。</strong></p>
-<h2 id="MEV-类型谱系"><a href="#MEV-类型谱系" class="headerlink" title="MEV 类型谱系"></a>MEV 类型谱系</h2><p>供应链讲完了，回头看 Searcher 们蹲点到底在猎什么。MEV 不是单一物种，按“对生态是否有害”大致可以排个谱系：</p>
+<p>四行对上了。所以在 DEX 上成交后，到手的数量会比页面估价少一截，少的那部分没有消失，它沿着供应链往上走，最后变成某个验证者这个 slot 的出价收入。</p>
+<h2 id="MEV-类型谱系"><a href="#MEV-类型谱系" class="headerlink" title="MEV 类型谱系"></a>MEV 类型谱系</h2><p>供应链讲完了，回头看 Searcher 找的都是什么机会。按对生态是否有害，MEV 大致分四类：</p>
 <div class="table-container">
 <table>
 <thead>
@@ -544,7 +528,7 @@
 <th>类型</th>
 <th>玩法</th>
 <th>对生态</th>
-<th>一句话点评</th>
+<th>说明</th>
 </tr>
 </thead>
 <tbody>
@@ -552,44 +536,46 @@
 <td>套利 MEV</td>
 <td>发现同一个资产在两个池子价差，搬平它</td>
 <td>中性偏健康</td>
-<td>帮市场定价，赚的是“搬运费”</td>
+<td>帮市场定价，赚的是价差</td>
 </tr>
 <tr>
 <td>清算 MEV</td>
 <td>监控借贷协议的仓位健康度，抢先执行清算赚罚金</td>
 <td>健康</td>
-<td>清算条款就是设计给他们赚的生意</td>
+<td>清算罚金本来就是协议留给清算人的报酬</td>
 </tr>
 <tr>
 <td>三明治</td>
-<td>抢跑+反向抢跑夹住用户交易</td>
+<td>在用户交易前买入、之后卖出</td>
 <td>有害</td>
 <td>上一节那张 40 美元账单的主角，代码级拆解见<a href="https://lucifer.ren/blog/2025/07/06/web3-mev/" title="Web3 的 Anti MEV：深入剖析“夹”与反制之道">《Web3 的 Anti MEV：深入剖析“夹”与反制之道》</a></td>
 </tr>
 <tr>
 <td>backrun</td>
-<td>紧跟某笔大交易之后抢下一个位置</td>
+<td>紧跟在某笔大交易之后执行</td>
 <td>灰色地带</td>
-<td>大交易造成的价格错位它只是“顺路”捡走</td>
+<td>捡的是大交易造成的价格错位</td>
 </tr>
 </tbody>
 </table>
 </div>
-<p>清算 MEV 展开说一句。在<a href="https://lucifer.ren/blog/2025/08/14/web3-defi/" title="探索 DeFi 借贷与收益率交易的无限潜力">《探索 DeFi 借贷与收益率交易的无限潜力》</a>里我们讲过，借贷协议要求超额抵押，一旦抵押品价值跌破清算线，任何人都可以替协议触发清算、赚走一笔清算罚金。这套机制保证协议永远有偿付能力——Searcher 们争抢清算机会，客观上是在帮协议“排毒”，属于生态设计的原生一环。而清算时机往往取决于喂价，喂价本身又是另一场博弈，详见<a href="https://lucifer.ren/blog/2026/11/03/web3-oracle/" title="预言机：DeFi 里的价格到底是从哪来的？">《预言机：DeFi 里的价格到底是从哪来的？》</a>。</p>
-<h2 id="总结"><a href="#总结" class="headerlink" title="总结"></a>总结</h2><p>合并之后，以太坊的 MEV 故事从“矿工独吞”变成了“供应链分账”，收个尾：</p>
+<p>清算 MEV 展开说一句。在<a href="https://lucifer.ren/blog/2025/08/14/web3-defi/" title="探索 DeFi 借贷与收益率交易的无限潜力">《探索 DeFi 借贷与收益率交易的无限潜力》</a>里讲过，借贷协议要求超额抵押，一旦抵押品价值跌破清算线，任何人都可以替协议触发清算、赚走一笔清算罚金。这套机制保证协议有偿付能力，Searcher 争抢清算机会，本身就在帮协议及时清算。清算时机取决于喂价，那是<a href="https://lucifer.ren/blog/2026/11/03/web3-oracle/" title="预言机：DeFi 里的价格到底是从哪来的？">《预言机：DeFi 里的价格到底是从哪来的？》</a>的内容。</p>
+<h2 id="总结"><a href="#总结" class="headerlink" title="总结"></a>总结</h2><p>合并之后，MEV 从矿工独吞变成了供应链分账：</p>
 <ul>
-<li><strong>PoW → PoS 到底变了什么</strong>：出块从“算力赛跑”变成“押金 + 摇号”——押 32 ETH 拿资格，每 12 秒随机抽一位 proposer 当值，其他人投票；安全来源从算力竞赛变成“押金 + 作恶罚没”。出块人从职业矿工变成临时轮值的普通人，单个人既没能力也没时间自己夹人，排序的脏活自然外包了出去；</li>
-<li><strong>供应链四角色</strong>：Searcher 造 bundle 捕猎（职业黄牛）、Builder 组区块出价（包工头）、Relay 验货传话（不站队的担保快递柜）、Validator 盲签收钱（当值房东）。这套分工就是 PBS——把“决定上什么菜”和“端盘子”分开，防止共识层为了 MEV 复杂化和中心化；</li>
-<li><strong>MEV-Boost</strong>：PBS 的事实实现，截至写作时约 90% 的区块经它中标，验证者每个 slot 的 MEV 收入是本地出块的几十倍，没人有理由拒绝；</li>
-<li><strong>类型谱系</strong>：套利中性偏健康、清算是协议原生生意、三明治有害、backrun 灰色——供应链只是管道，流过什么货才是伦理问题；</li>
+<li><strong>PoW → PoS 变了什么</strong>：出块从算力竞争变成质押 32 ETH、每 12 秒随机抽一位 proposer，其他人投票；安全性从算力变成质押金加罚没。轮值的个人既没能力也没时间自己找 MEV，排序的活外包了出去；</li>
+<li><strong>供应链四角色</strong>：Searcher 造 bundle，Builder 组区块出价，Relay 验区块、传报价，Validator 对最高出价签名。这套分工就是 PBS，把排序权从共识层剥离出去，共识层不用为了 MEV 变复杂、变集中；</li>
+<li><strong>MEV-Boost</strong>：PBS 的事实实现，截至写作时约 90% 的区块经它出块，验证者每个 slot 的 MEV 收入是本地出块的几十倍，所以几乎没人不装；</li>
+<li><strong>类型谱系</strong>：套利中性偏健康、清算是协议原生的生意、三明治有害、backrun 灰色；有害的是策略，不是供应链本身；</li>
 </ul>
-<p>MEV 不会消失——只要排序权有价值，就有人竞争排序权。PBS 没有消灭 MEV，只是把它从矿工的暗箱里请出来，放进了公开拍卖的市场。至于区块车厢里的另一件新货物——blob，它怎么把 L2 的转账打到几分钱，见续篇<a href="https://lucifer.ren/blog/2026/11/14/web3-blob/" title="blob：你的 L2 转账为什么只要几分钱">《blob：你的 L2 转账为什么只要几分钱》</a>。</p>
+<p>MEV 不会消失，只要排序权有价值，就有人抢。PBS 没有消灭 MEV，只是把它从矿工的暗箱里拿出来，放进了公开拍卖。blob 怎么把 L2 的转账降到几分钱，见<a href="https://lucifer.ren/blog/2026/11/14/web3-blob/" title="blob：你的 L2 转账为什么只要几分钱">《blob：你的 L2 转账为什么只要几分钱》</a>。</p>
 <h2 id="相关阅读"><a href="#相关阅读" class="headerlink" title="相关阅读"></a>相关阅读</h2><ul>
 <li><a href="https://lucifer.ren/blog/2025/07/06/web3-mev/" title="Web3 的 Anti MEV：深入剖析“夹”与反制之道">《Web3 的 Anti MEV：深入剖析“夹”与反制之道》</a>：本文的直接前置，三明治攻击的代码级拆解在那一篇</li>
-<li><a href="https://lucifer.ren/blog/2026/11/14/web3-blob/" title="blob：你的 L2 转账为什么只要几分钱">《blob：你的 L2 转账为什么只要几分钱》</a>：区块车厢里的另一件新货物，与本文共享”稀缺资源交给市场拍卖”的思想</li>
-<li><a href="https://lucifer.ren/blog/2025/08/14/web3-defi/" title="探索 DeFi 借贷与收益率交易的无限潜力">《探索 DeFi 借贷与收益率交易的无限潜力》</a>：清算 MEV 是 searcher 的主要猎场之一</li>
-<li><a href="https://lucifer.ren/blog/2026/11/03/web3-oracle/" title="预言机：DeFi 里的价格到底是从哪来的？">《预言机：DeFi 里的价格到底是从哪来的？》</a>：喂价与排序的博弈</li>
-<li><a href="https://lucifer.ren/blog/2024/11/22/web3-zero-to-one/" title="《从零开始构建区块链》">《从零开始构建区块链》</a>：PoS 在那篇只有一句话，本文展开</li>
+<li><a href="https://lucifer.ren/blog/2026/11/14/web3-blob/" title="blob：你的 L2 转账为什么只要几分钱">《blob：你的 L2 转账为什么只要几分钱》</a>：同样用拍卖给稀缺资源定价</li>
+<li><a href="https://lucifer.ren/blog/2025/08/14/web3-defi/" title="探索 DeFi 借贷与收益率交易的无限潜力">《探索 DeFi 借贷与收益率交易的无限潜力》</a>：清算 MEV 是 Searcher 的主要机会之一</li>
+<li><p><a href="https://lucifer.ren/blog/2026/11/03/web3-oracle/" title="预言机：DeFi 里的价格到底是从哪来的？">《预言机：DeFi 里的价格到底是从哪来的？》</a>：清算时机取决于喂价</p>
+</li>
+<li><p><a href="https://lucifer.ren/blog/2024/11/22/web3-zero-to-one/" title="《从零开始构建区块链》">《从零开始构建区块链》</a>：PoS 在那篇只有一句话，本文展开</p>
+</li>
 </ul>
 
       </div>
@@ -602,10 +588,10 @@
     <div class='new-meta-box'>
       
         
-          <div class="new-meta-item date" itemprop="dateUpdated" datetime="2026-11-17T22:54:41+08:00">
+          <div class="new-meta-item date" itemprop="dateUpdated" datetime="2026-12-15T22:11:29+08:00">
   <a class='notlink'>
     <i class="fas fa-clock" aria-hidden="true"></i>
-    <p>更新于 2026年11月17日</p>
+    <p>更新于 2026年12月15日</p>
   </a>
 </div>
 
@@ -635,10 +621,10 @@
       
         <a class="-mob-share-qq" title="QQ好友" rel="external nofollow noopener noreferrer"
           
-          href="http://connect.qq.com/widget/shareqq/index.html?url=https://lucifer.ren/blog/2026/11/13/web3-mev-supply-chain/&title=MEV 的另一半：合并后的出块拍卖 | lucifer的网络博客&pics=https://avatars0.githubusercontent.com/u/12479470?s=400&u=442571e44cbd0b67e3503e9551d4445c78f593f8&v=4&summary=上一篇《Web3 的 Anti MEV：深入剖析“夹”与反制之道》我们抓了个现行：攻击者扫 mempool——所有已发出、还没被打包上链的交易都先在这条“公共候单大厅”里排队，内容人人可见，运作细节前置篇讲过——插抢跑交易、夹走 40 USDT（锚定美元的稳定币，约 1 USDT 兑 1 美元），全程都在“矿工”的眼皮底下完成。但你可能隐约察觉到一个时代错误——那篇文章里的主角，叫矿工。
-问题是，2022 年 9 月以太坊合并（The Merge）转入 PoS 之后，链上已经没有矿工了。出块不再靠算力硬拼，改成“押 32 ETH（以太坊网络自己的币）押金，每 12 秒摇号抽一位验证者当值”。于是两个更尖锐的问题冒了出来：现在到底谁在排序交易？三明治们攫取的 MEV，又被谁分走了？
-一句话剧透：排序权被拆成了一条四个工种的流水线——Searcher 蹲点捕猎、Builder 打包报价、Relay 中转担保、Validator 签字收钱，每 12 秒办一场拍卖决定这个 slot 归谁。以前夹你的是一个矿工，现在夹你的是一条流水线。顺带说一句，你常听说的 blob（区块里新开的一节“行李车厢”，专门装 L2 的交易数据）——让 L2（架在以太坊之上、替主网分担交易量的第二层网络）转账只要几分钱的那位——和这套流水线共享同一个”稀缺资源交给市场拍卖”的思想，但那是另一篇的主角（见文末相关阅读），本文只讲流水线。
-老规矩，代码驱动：本文用一段可直接运行的 Python 模拟，把一场 MEV-Boost 拍卖的分账跑给你看。"
+          href="http://connect.qq.com/widget/shareqq/index.html?url=https://lucifer.ren/blog/2026/11/13/web3-mev-supply-chain/&title=MEV 的另一半：合并后的出块拍卖 | lucifer的网络博客&pics=https://avatars0.githubusercontent.com/u/12479470?s=400&u=442571e44cbd0b67e3503e9551d4445c78f593f8&v=4&summary=上一篇《Web3 的 Anti MEV：深入剖析“夹”与反制之道》模拟了一次三明治攻击：攻击者盯着 mempool（所有已发出、还没被打包上链的交易都先放在这里，内容人人可见），往里插抢跑交易，夹走 40 USDT（锚定美元的稳定币，约 1 USDT 兑 1 美元），运作细节那一篇讲过。整个过程矿工都看得见。那篇文章里的出块人，还叫矿工。
+问题是，2022 年 9 月以太坊合并（The Merge）转入 PoS（权益证明）之后，链上已经没有矿工了。出块不再靠算力竞争，改成先质押 32 ETH（以太坊网络自己的币），每 12 秒随机选一位验证者出块。于是有了两个问题：现在到底谁在排序交易？三明治赚走的 MEV，又被谁分走了？
+答案：排序权被拆成了四个角色，Searcher 找机会、Builder 打包报价、Relay 中转担保、Validator 签字收钱，每 12 秒办一场拍卖，决定这个位置归谁。你常听说的 blob（让 L2 转账只要几分钱的那次升级，L2 是架在以太坊之上、替主网分担交易量的第二层网络）用的是同一个思路，都把稀缺资源交给拍卖，那部分是另一篇的内容，见文末相关阅读。
+本文用一段可直接运行的 Python 模拟，把一场 MEV-Boost 拍卖的分账跑一遍。"
           
           >
           
@@ -650,10 +636,10 @@
       
         <a class="-mob-share-qzone" title="QQ空间" rel="external nofollow noopener noreferrer"
           
-          href="https://sns.qzone.qq.com/cgi-bin/qzshare/cgi_qzshare_onekey?url=https://lucifer.ren/blog/2026/11/13/web3-mev-supply-chain/&title=MEV 的另一半：合并后的出块拍卖 | lucifer的网络博客&pics=https://avatars0.githubusercontent.com/u/12479470?s=400&u=442571e44cbd0b67e3503e9551d4445c78f593f8&v=4&summary=上一篇《Web3 的 Anti MEV：深入剖析“夹”与反制之道》我们抓了个现行：攻击者扫 mempool——所有已发出、还没被打包上链的交易都先在这条“公共候单大厅”里排队，内容人人可见，运作细节前置篇讲过——插抢跑交易、夹走 40 USDT（锚定美元的稳定币，约 1 USDT 兑 1 美元），全程都在“矿工”的眼皮底下完成。但你可能隐约察觉到一个时代错误——那篇文章里的主角，叫矿工。
-问题是，2022 年 9 月以太坊合并（The Merge）转入 PoS 之后，链上已经没有矿工了。出块不再靠算力硬拼，改成“押 32 ETH（以太坊网络自己的币）押金，每 12 秒摇号抽一位验证者当值”。于是两个更尖锐的问题冒了出来：现在到底谁在排序交易？三明治们攫取的 MEV，又被谁分走了？
-一句话剧透：排序权被拆成了一条四个工种的流水线——Searcher 蹲点捕猎、Builder 打包报价、Relay 中转担保、Validator 签字收钱，每 12 秒办一场拍卖决定这个 slot 归谁。以前夹你的是一个矿工，现在夹你的是一条流水线。顺带说一句，你常听说的 blob（区块里新开的一节“行李车厢”，专门装 L2 的交易数据）——让 L2（架在以太坊之上、替主网分担交易量的第二层网络）转账只要几分钱的那位——和这套流水线共享同一个”稀缺资源交给市场拍卖”的思想，但那是另一篇的主角（见文末相关阅读），本文只讲流水线。
-老规矩，代码驱动：本文用一段可直接运行的 Python 模拟，把一场 MEV-Boost 拍卖的分账跑给你看。"
+          href="https://sns.qzone.qq.com/cgi-bin/qzshare/cgi_qzshare_onekey?url=https://lucifer.ren/blog/2026/11/13/web3-mev-supply-chain/&title=MEV 的另一半：合并后的出块拍卖 | lucifer的网络博客&pics=https://avatars0.githubusercontent.com/u/12479470?s=400&u=442571e44cbd0b67e3503e9551d4445c78f593f8&v=4&summary=上一篇《Web3 的 Anti MEV：深入剖析“夹”与反制之道》模拟了一次三明治攻击：攻击者盯着 mempool（所有已发出、还没被打包上链的交易都先放在这里，内容人人可见），往里插抢跑交易，夹走 40 USDT（锚定美元的稳定币，约 1 USDT 兑 1 美元），运作细节那一篇讲过。整个过程矿工都看得见。那篇文章里的出块人，还叫矿工。
+问题是，2022 年 9 月以太坊合并（The Merge）转入 PoS（权益证明）之后，链上已经没有矿工了。出块不再靠算力竞争，改成先质押 32 ETH（以太坊网络自己的币），每 12 秒随机选一位验证者出块。于是有了两个问题：现在到底谁在排序交易？三明治赚走的 MEV，又被谁分走了？
+答案：排序权被拆成了四个角色，Searcher 找机会、Builder 打包报价、Relay 中转担保、Validator 签字收钱，每 12 秒办一场拍卖，决定这个位置归谁。你常听说的 blob（让 L2 转账只要几分钱的那次升级，L2 是架在以太坊之上、替主网分担交易量的第二层网络）用的是同一个思路，都把稀缺资源交给拍卖，那部分是另一篇的内容，见文末相关阅读。
+本文用一段可直接运行的 Python 模拟，把一场 MEV-Boost 拍卖的分账跑一遍。"
           
           >
           
@@ -665,10 +651,10 @@
       
         <a class="-mob-share-weibo" title="微博" rel="external nofollow noopener noreferrer"
           
-          href="http://service.weibo.com/share/share.php?url=https://lucifer.ren/blog/2026/11/13/web3-mev-supply-chain/&title=MEV 的另一半：合并后的出块拍卖 | lucifer的网络博客&pics=https://avatars0.githubusercontent.com/u/12479470?s=400&u=442571e44cbd0b67e3503e9551d4445c78f593f8&v=4&summary=上一篇《Web3 的 Anti MEV：深入剖析“夹”与反制之道》我们抓了个现行：攻击者扫 mempool——所有已发出、还没被打包上链的交易都先在这条“公共候单大厅”里排队，内容人人可见，运作细节前置篇讲过——插抢跑交易、夹走 40 USDT（锚定美元的稳定币，约 1 USDT 兑 1 美元），全程都在“矿工”的眼皮底下完成。但你可能隐约察觉到一个时代错误——那篇文章里的主角，叫矿工。
-问题是，2022 年 9 月以太坊合并（The Merge）转入 PoS 之后，链上已经没有矿工了。出块不再靠算力硬拼，改成“押 32 ETH（以太坊网络自己的币）押金，每 12 秒摇号抽一位验证者当值”。于是两个更尖锐的问题冒了出来：现在到底谁在排序交易？三明治们攫取的 MEV，又被谁分走了？
-一句话剧透：排序权被拆成了一条四个工种的流水线——Searcher 蹲点捕猎、Builder 打包报价、Relay 中转担保、Validator 签字收钱，每 12 秒办一场拍卖决定这个 slot 归谁。以前夹你的是一个矿工，现在夹你的是一条流水线。顺带说一句，你常听说的 blob（区块里新开的一节“行李车厢”，专门装 L2 的交易数据）——让 L2（架在以太坊之上、替主网分担交易量的第二层网络）转账只要几分钱的那位——和这套流水线共享同一个”稀缺资源交给市场拍卖”的思想，但那是另一篇的主角（见文末相关阅读），本文只讲流水线。
-老规矩，代码驱动：本文用一段可直接运行的 Python 模拟，把一场 MEV-Boost 拍卖的分账跑给你看。"
+          href="http://service.weibo.com/share/share.php?url=https://lucifer.ren/blog/2026/11/13/web3-mev-supply-chain/&title=MEV 的另一半：合并后的出块拍卖 | lucifer的网络博客&pics=https://avatars0.githubusercontent.com/u/12479470?s=400&u=442571e44cbd0b67e3503e9551d4445c78f593f8&v=4&summary=上一篇《Web3 的 Anti MEV：深入剖析“夹”与反制之道》模拟了一次三明治攻击：攻击者盯着 mempool（所有已发出、还没被打包上链的交易都先放在这里，内容人人可见），往里插抢跑交易，夹走 40 USDT（锚定美元的稳定币，约 1 USDT 兑 1 美元），运作细节那一篇讲过。整个过程矿工都看得见。那篇文章里的出块人，还叫矿工。
+问题是，2022 年 9 月以太坊合并（The Merge）转入 PoS（权益证明）之后，链上已经没有矿工了。出块不再靠算力竞争，改成先质押 32 ETH（以太坊网络自己的币），每 12 秒随机选一位验证者出块。于是有了两个问题：现在到底谁在排序交易？三明治赚走的 MEV，又被谁分走了？
+答案：排序权被拆成了四个角色，Searcher 找机会、Builder 打包报价、Relay 中转担保、Validator 签字收钱，每 12 秒办一场拍卖，决定这个位置归谁。你常听说的 blob（让 L2 转账只要几分钱的那次升级，L2 是架在以太坊之上、替主网分担交易量的第二层网络）用的是同一个思路，都把稀缺资源交给拍卖，那部分是另一篇的内容，见文末相关阅读。
+本文用一段可直接运行的 Python 模拟，把一场 MEV-Boost 拍卖的分账跑一遍。"
           
           >
           
@@ -908,7 +894,7 @@
 </header>
 
     <div class='content pure'>
-      <ol class="toc"><li class="toc-item toc-level-2"><a class="toc-link" href="#合并之前：夹你的人叫矿工"><span class="toc-text">合并之前：夹你的人叫矿工</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#合并之后：改成“押金-摇号”"><span class="toc-text">合并之后：改成“押金 + 摇号”</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#到底变了什么？逐条说"><span class="toc-text">到底变了什么？逐条说</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#当值者的活儿，朴素得惊人"><span class="toc-text">当值者的活儿，朴素得惊人</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#MEV-供应链：四个角色一台戏"><span class="toc-text">MEV 供应链：四个角色一台戏</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#Searcher：蹲点的职业黄牛"><span class="toc-text">Searcher：蹲点的职业黄牛</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#Builder：包工头"><span class="toc-text">Builder：包工头</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#Relay：不站队的担保快递柜"><span class="toc-text">Relay：不站队的担保快递柜</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#Validator-Proposer：只管收钱的当值房东"><span class="toc-text">Validator/Proposer：只管收钱的当值房东</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#串起来看这条流水线"><span class="toc-text">串起来看这条流水线</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#MEV-Boost：事实上的标配"><span class="toc-text">MEV-Boost：事实上的标配</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#先用一场演唱会讲懂“夹”"><span class="toc-text">先用一场演唱会讲懂“夹”</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#一张-40-美元的账单：跟着一笔被夹的交易走一遍"><span class="toc-text">一张 40 美元的账单：跟着一笔被夹的交易走一遍</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#MEV-类型谱系"><span class="toc-text">MEV 类型谱系</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#总结"><span class="toc-text">总结</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#相关阅读"><span class="toc-text">相关阅读</span></a></li></ol>
+      <ol class="toc"><li class="toc-item toc-level-2"><a class="toc-link" href="#合并之前：矿工出块"><span class="toc-text">合并之前：矿工出块</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#合并之后：改成质押加随机抽取"><span class="toc-text">合并之后：改成质押加随机抽取</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#到底变了什么"><span class="toc-text">到底变了什么</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#当值者只做一件事"><span class="toc-text">当值者只做一件事</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#MEV-供应链：四个角色"><span class="toc-text">MEV 供应链：四个角色</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#Searcher：找机会的人"><span class="toc-text">Searcher：找机会的人</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#Builder：组装区块，出价"><span class="toc-text">Builder：组装区块，出价</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#Relay：验区块，传报价"><span class="toc-text">Relay：验区块，传报价</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#Validator：谁出价高就签谁"><span class="toc-text">Validator：谁出价高就签谁</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#串起来"><span class="toc-text">串起来</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#MEV-Boost：事实上的标配"><span class="toc-text">MEV-Boost：事实上的标配</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#一张-40-美元的账单：跟着一笔被夹的交易走一遍"><span class="toc-text">一张 40 美元的账单：跟着一笔被夹的交易走一遍</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#MEV-类型谱系"><span class="toc-text">MEV 类型谱系</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#总结"><span class="toc-text">总结</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#相关阅读"><span class="toc-text">相关阅读</span></a></li></ol>
     </div>
   </section>
 

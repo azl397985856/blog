@@ -361,7 +361,7 @@
         <span class="post-meta-item-icon">
           <i class="fa fa-keyboard"></i>
           <span class="post-meta-item-text">  字数统计: </span>
-          <span class="post-count">7.9k字</span>
+          <span class="post-count">6.1k字</span>
         </span>
       </span>
       &nbsp; | &nbsp;
@@ -369,7 +369,7 @@
         <span class="post-meta-item-icon">
           <i class="fa fa-hourglass-half"></i>
           <span class="post-meta-item-text">  阅读时长≈</span>
-          <span class="post-count">28分</span>
+          <span class="post-count">22分</span>
         </span>
       </span>
     </div>
@@ -387,75 +387,73 @@
 
     <section class="article typo">
       <div class="article-entry" itemprop="articleBody">
-        <p>大家好，我是 Lucifer。之前写<a href="https://lucifer.ren/blog/2025/09/14/web3-corn-rwa/" title="当 RWA 遇上幸福小区玉米">RWA</a>的时候，我把预言机比作”信使”：链下世界的玉米价格、黄金报价，得靠一位信使穿过链上链下那堵墙，把消息递进来。当时一笔带过，今天把这位信使请出来，当面问三个问题：<strong>你带来的消息是哪来的？可信吗？有没有人塞你红包？</strong></p>
-<p>你可能觉得这是技术宅的闲磕牙。还真不是。DeFi（去中心化金融：用代码替代银行、券商、交易所这些中间商的金融服务）里几乎所有要命的时刻，背后都挂着同一个问题——“现在价格是多少”。借贷协议靠价格算抵押品价值、触发清算：抵押品就是押在当铺的那块手表——押表换钱，还不上钱表归当铺；价格跌到不够抵债时，协议会强制卖掉表收回借款，这一步叫清算。稳定币（价格锚定美元的代币，比如后文反复出现的 USDC，1 枚约兑 1 美元）靠价格守锚定；<a href="https://lucifer.ren/blog/2026/05/12/web3-perpetual/" title="永续合约：无到期日的杠杆交易是如何运作的">永续合约</a>（没有到期日的杠杆合约）靠价格结算资金费率——多空双方定期互付的费用，用来把合约价格拉回现货价。价格对，天下太平；价格被污染 10 分钟，几个亿的真金白银就会换主人。2022 年 Mango Markets 一夜之间被搬走约 1.14 亿美元——攻击者没黑一行合约代码，他只是把”价格”这个数换掉了。</p>
-<p>这篇文章我们就把预言机从头捋一遍：链上为什么看不到外面的价格、为什么不能随便抄个现货价、Chainlink 和 Pyth 各自在忙什么、TWAP（Time-Weighted Average Price，时间加权平均价——一种”取一段时间均价”的喂价思路，下文细讲）是怎么把操纵变成烧钱大战的，最后照例用两段 Python 模拟把原理跑给你看。放心，全程初中数学。</p>
+        <p>大家好，我是 Lucifer。之前写<a href="https://lucifer.ren/blog/2025/09/14/web3-corn-rwa/" title="当 RWA 遇上幸福小区玉米">RWA</a>的时候提过一句预言机：链下世界的玉米价格、黄金报价，要靠预言机送进链上。当时一笔带过，这次讲清楚三个问题：价格从哪来、可不可信、会不会有人造假。</p>
+<p>这事和钱直接相关。DeFi（去中心化金融：用代码替代银行、券商、交易所这些中间商的金融服务）里几乎所有要命的时刻，背后都是同一个问题：现在价格是多少。借贷协议靠价格算抵押品价值：借出去的钱要有抵押品垫着，价格跌到不够抵债时，协议会强制卖掉抵押品收回借款，这一步叫清算。稳定币（价格锚定美元的代币，比如后文反复出现的 USDC，1 枚约兑 1 美元）靠价格守锚定；<a href="https://lucifer.ren/blog/2026/05/12/web3-perpetual/" title="永续合约：无到期日的杠杆交易是如何运作的">永续合约</a>（没有到期日的杠杆合约）靠价格结算资金费率，也就是多空双方定期互付、用来把合约价格拉回现货价的费用。价格被污染 10 分钟，几个亿的真金白银就会换主人：2022 年 Mango Markets 一夜之间被搬走约 1.14 亿美元，攻击者没黑一行合约代码，只是把”价格”这个数换掉了。</p>
+<p>这篇文章讲四件事：链上为什么读不到外面的价格、为什么不能随便抄个现货价、Chainlink 和 Pyth 各自怎么做、TWAP（Time-Weighted Average Price，时间加权平均价，取一段时间的均价）为什么难操纵，最后用两段 Python 模拟验证。</p>
 <a id="more"></a>
-<h2 id="链上是一间没有窗户的会议室"><a href="#链上是一间没有窗户的会议室" class="headerlink" title="链上是一间没有窗户的会议室"></a>链上是一间没有窗户的会议室</h2><p>先说一个让很多新朋友愣住的事实：<strong>智能合约上不了网</strong>。智能合约，就是部署在区块链上、按写死的代码自动运行、谁也无法中途篡改的程序——DeFi 的借贷、交易、清算全由它承载。</p>
-<p>不是”不太方便”，是根本做不到。以太坊虚拟机（EVM，以太坊用来运行智能合约的”中央处理器”，指令表是固定的）的指令表里，压根没有”发个 HTTP 请求”这一项。你想在 Solidity（以太坊上写智能合约的主流编程语言）里写 <code>fetch(&quot;https://api.binance.com/price&quot;)</code>？编译器直接把代码打回来。</p>
-<p>为什么这么绝情？你把链上想象成<strong>一间没有窗户、没有电话的会议室</strong>：外面发生什么，屋里的人一概不知。想递消息，只有一种办法——把消息写成纸条，从门缝塞进去。这张纸条，就是一笔交易。</p>
-<p>这么设计是故意的，因为区块链的命根子是<strong>确定性</strong>：全网每个节点（参与记账、各自保存一份完整账本的计算机）都要把每笔交易重放一遍，抄出来的结果必须一字不差。假如合约真能实时调 API，A 节点请求时 Binance（币安，全球最大的中心化加密货币交易所）报 2000，B 节点晚 3 秒请求报 2001，两个节点算出来的账本从此对不上——共识当场崩盘。所以设计者一刀切：合约只准看屋里的东西，账户余额、合约状态、区块头（每个区块顶部的概要数据），仅此而已。</p>
-<p>麻烦来了。ETH（以太坊的原生代币）现在值多少钱，答案明明在屋外的交易所里，屋里的人却两眼一抹黑。想让他知道，就必须有人<strong>把价格写成纸条塞进门缝</strong>。干这件事的机器和人，就叫预言机（Oracle）。</p>
-<p><img src="https://lucifer.ren/blog/images/web3/oracle-position.png" alt="预言机：站在链下世界与区块链之间的信使"></p>
-<p>于是问题从”怎么拿价格”，变成了一个更扎心的难题：<strong>递纸条的人，凭什么信他？</strong>他要是谎报一个数，屋里所有按这个数办事的协议全部遭殃。预言机的全部技术史，说白了就是一句话：<strong>怎么让说谎变得贵到没人干得起</strong>。下面按历史顺序，把几种方案挨个盘一遍。</p>
-<h2 id="最偷懒的方案：直接抄-DEX-现货价"><a href="#最偷懒的方案：直接抄-DEX-现货价" class="headerlink" title="最偷懒的方案：直接抄 DEX 现货价"></a>最偷懒的方案：直接抄 DEX 现货价</h2><p>链上既然没有价格，那链上的 Uniswap 池子不就是现成的市场吗？Uniswap 是目前最大的 DEX（去中心化交易所：没有挂牌撮合的柜台，用户的钱全堆进一个”池子”里，按固定公式自动成交）。读一下池子里两种币的储备比例，<code>价格 = 储备B / 储备A</code>，就是此刻的<strong>现货价</strong>（按这个价、立刻就能成交的价格）。零信任、零外部依赖、一个合约调用搞定，看起来完美。</p>
-<p>但这条路上埋着 DeFi 史上最经典的坑：<strong>现货价可以被一笔交易临时改写</strong>。</p>
-<p>你琢磨一下 AMM（Automated Market Maker，自动做市商——就是上面说的”钱堆在池子里、按公式定价”的模式）的定价：价格就是储备比。Uniswap 的经典公式是”乘积恒定”：ETH 储备 × USDC 储备 = 一个固定常数 k，买盘往池子里塞 USDC、抽走 ETH，两边储备一变，价格立刻被推高。所以”改价格”就等于”砸钱改储备比”——跟往天平一端加砝码是一个道理。你会说，加砝码得用自己的钱啊。是的，在<a href="https://lucifer.ren/blog/2025/08/14/web3-defi/" title="探索 DeFi 借贷与收益率交易的无限潜力">闪电贷</a>出现之前确实是这样。闪电贷允许你在<strong>同一笔交易</strong>里借出天量资金、用完即还。抵押物？没有。还不上，整笔交易自动回滚（整条链像按了撤销键，账本恢复到这笔交易开始之前），等于什么都没发生过——像开了一家”一分钟租赁行”，卡车白借给你，货运完把车还回来就行。</p>
-<p>于是教科书攻击流程诞生了，全程一个区块内完成（区块是链上打包交易的基本单位，以太坊约每 12 秒产出一批）：</p>
+<h2 id="链上为什么读不到价格"><a href="#链上为什么读不到价格" class="headerlink" title="链上为什么读不到价格"></a>链上为什么读不到价格</h2><p>先说一个事实：智能合约上不了网。智能合约是部署在区块链上、按写死的代码自动运行、谁也无法中途篡改的程序，DeFi 的借贷、交易、清算全由它承载。</p>
+<p>以太坊虚拟机（EVM，以太坊用来运行智能合约的环境，指令表是固定的）的指令表里没有”发 HTTP 请求”这一项。你在 Solidity（以太坊上写智能合约的主流编程语言）里写 <code>fetch(&quot;https://api.binance.com/price&quot;)</code>，编译器直接把代码打回来。</p>
+<p>这是故意的。区块链靠确定性运转：全网每个节点（参与记账、各自保存一份完整账本的计算机）都要把每笔交易重放一遍，算出来的结果必须一字不差。假如合约能实时调 API，A 节点请求时 Binance（币安，全球最大的中心化加密货币交易所）报 2000，B 节点晚 3 秒请求报 2001，两个节点算出来的账本就对不上，共识当场崩盘。所以合约只准看链上的东西：账户余额、合约状态、区块头（每个区块顶部的概要数据），仅此而已。</p>
+<p>外面的价格要进链上，只有一种办法：有人在交易里把这个数写进合约。做这件事的机器和人，叫预言机（Oracle）。</p>
+<p><img src="https://lucifer.ren/blog/images/web3/oracle-position.png" alt="预言机：把链下价格写成交易送上链"></p>
+<p>接下来才是难点：写价格进来的人，凭什么信他？他要是谎报一个数，所有按这个数办事的协议都遭殃。预言机的各种方案，要解决的都是同一件事：让说谎贵到没人干得起。下面按出现顺序讲几种方案。</p>
+<h2 id="方案一：直接用-DEX-现货价"><a href="#方案一：直接用-DEX-现货价" class="headerlink" title="方案一：直接用 DEX 现货价"></a>方案一：直接用 DEX 现货价</h2><p>链上本身就有价格：Uniswap 池子。Uniswap 是目前最大的 DEX（去中心化交易所：没有挂牌撮合的柜台，用户的钱全堆进一个”池子”里，按固定公式自动成交）。读一下池子里两种币的储备比例，<code>价格 = 储备B / 储备A</code>，就是此刻的现货价（按这个价、立刻就能成交的价格）。不需要信任任何人，一个合约调用就拿到，看起来完美。</p>
+<p>但这个价格可以被一笔交易临时改写。</p>
+<p>AMM（Automated Market Maker，自动做市商，就是上面说的”钱堆在池子里、按公式定价”的模式）的价格就是储备比。Uniswap 的经典公式是”乘积恒定”：ETH 储备 × USDC 储备 = 固定常数 k，买盘往池子里放 USDC、抽走 ETH，两边储备一变，价格立刻被推高。所以改价格就是砸钱改储备比。在<a href="https://lucifer.ren/blog/2025/08/14/web3-defi/" title="探索 DeFi 借贷与收益率交易的无限潜力">闪电贷</a>出现之前，砸的钱只能是自己的。闪电贷让你在同一笔交易里借出巨额资金、用完即还，不需要抵押；还不上，整笔交易自动回滚，账本恢复到这笔交易开始之前，等于什么都没发生过。</p>
+<p>标准攻击流程，全程在一个区块内完成（区块是链上打包交易的基本单位，以太坊约每 12 秒产出一批）：</p>
 <ol>
 <li>闪电贷借出巨额 USDC；</li>
-<li>全部砸进某个<strong>流动性很差</strong>（池子里可供交易的钱很薄，小额买卖就能把价格砸出大水花）的 ETH/USDC 小池子，现货价瞬间被拉高 3 倍；</li>
-<li>借贷协议读这个池子的现货价给自己的抵押品估值——虚高的价格，虚增的抵押品；</li>
-<li>凭着虚增的抵押品从国库借出真金白银；</li>
-<li>反手砸回池子，归还闪电贷，留下一笔手续费和一地鸡毛。</li>
+<li>全部砸进一个流动性很差的 ETH/USDC 小池子（池子里可供交易的钱很薄，小额买卖就能把价格砸出大波动），现货价瞬间被拉高 3 倍；</li>
+<li>借贷协议读这个池子的现货价给抵押品估值，价格虚高，抵押品跟着虚增；</li>
+<li>凭虚增的抵押品从协议的资金池借出真钱；</li>
+<li>把币卖回池子，归还闪电贷，只花一笔手续费。</li>
 </ol>
-<p>注意攻击的精髓：<strong>协议的代码没有漏洞，被攻击的是”喂给协议的价格”这个输入</strong>。而”拉盘-借款-还贷”挤在同一个区块里完成，意味着没有任何人来得及拦——原子性（一笔交易里所有步骤要么全部成功、要么全部撤销，绝无”做了一半”的中间状态）本来是保护我们的特性，在这里成了攻击者的隐身衣。</p>
-<h2 id="更偷懒的方案：项目方自己喊价"><a href="#更偷懒的方案：项目方自己喊价" class="headerlink" title="更偷懒的方案：项目方自己喊价"></a>更偷懒的方案：项目方自己喊价</h2><p>另一条路的逻辑更朴素：我项目方自己写个脚本，每隔几分钟调一下交易所 API，把价格填进链上合约——这个动作，行话叫”喂价”。很多小项目至今还这么干，毕竟实现成本约等于零。</p>
-<p>但成本为零的东西，风险一般是满格的。这个方案的整套家当，都压在一个喇叭上：</p>
+<p>注意协议的代码没有漏洞，被攻击的是喂给协议的价格这个输入。拉盘、借款、还贷挤在同一笔交易里完成，没人来得及拦。原子性（一笔交易里所有步骤要么全部成功、要么全部撤销，没有做了一半的中间状态）本来是保护用户的特性，这里帮了攻击者。</p>
+<h2 id="方案二：项目方自己喂价"><a href="#方案二：项目方自己喂价" class="headerlink" title="方案二：项目方自己喂价"></a>方案二：项目方自己喂价</h2><p>另一条路是项目方自己写个脚本，每隔几分钟调一下交易所 API，把价格填进链上合约，这个动作叫”喂价”。很多小项目至今这么干，实现成本约等于零。</p>
+<p>但风险很大，整条链路只有一个价格来源：</p>
 <ul>
-<li><strong>喇叭会哑</strong>：脚本挂了、API 限流了、云服务器宕机了，链上价格就冻在上一次的数字里。行情剧烈波动时，这个冻结的旧价格会诱发一轮误清算；</li>
-<li><strong>喇叭会喊错</strong>：运维小哥手滑多敲一个零，2000 美元变成 20000，下一秒清算机器人倾巢而出；</li>
-<li><strong>喇叭会撒谎</strong>：这是最要命的。管喂价的私钥（相当于这个账户的”万能钥匙”，谁拿到谁能操作）被盗，或者项目方自己起了歹念——把抵押品价格改高 10 倍，抵押人”集体暴富”，国库被凭空借空，项目方卷款跑路。</li>
+<li><strong>来源会断</strong>：脚本挂了、API 限流了、云服务器宕机了，链上价格就停在上一次的数字里。行情剧烈波动时，这个旧价格会诱发一轮错误的清算；</li>
+<li><strong>会填错</strong>：运维手滑多敲一个零，2000 美元变成 20000，下一秒清算机器人全来了；</li>
+<li><strong>会造假</strong>：这是最要命的。管喂价的私钥（这个账户的最高权限，谁拿到谁能操作）被盗，或者项目方自己动手，把抵押品价格改高 10 倍，抵押人集体”暴富”，资金池被借空，项目方跑路。</li>
 </ul>
-<p>一句话总结：中心化喂价的潜台词是”请相信我，我是好人”。而在一个所有设计都围着”不信任任何人”转的行业里，这种架构本身就不及格。我们需要一个说谎代价高到不值的方案。</p>
-<h2 id="Chainlink：请一群互相不认识的报价员"><a href="#Chainlink：请一群互相不认识的报价员" class="headerlink" title="Chainlink：请一群互相不认识的报价员"></a>Chainlink：请一群互相不认识的报价员</h2><p>Chainlink 的答案是：<strong>把”喂价”从项目方的私活，变成一群互相不认识的报价员共同出数</strong>。这套网络叫 DON（Decentralized Oracle Network，去中心化预言机网络：几十家相互独立的机构共同维护一套报价，谁也不是老板）。以 ETH/USD 价格流（Data Feed，可以理解成”ETH 兑美元”这样一个现成的价格数据产品）为例，流程是这样的：</p>
+<p>中心化喂价的问题就一个：你只能选择相信项目方。</p>
+<h2 id="Chainlink：多家独立节点报价，取中位数"><a href="#Chainlink：多家独立节点报价，取中位数" class="headerlink" title="Chainlink：多家独立节点报价，取中位数"></a>Chainlink：多家独立节点报价，取中位数</h2><p>Chainlink 的做法是不让项目方自己喂价，改由一批互相独立的节点共同出数。这套网络叫 DON（Decentralized Oracle Network，去中心化预言机网络：几十家相互独立的机构共同维护一套报价，谁也不是老板）。以 ETH/USD 价格流（Data Feed，一个现成的价格数据产品）为例，流程是这样的：</p>
 <ol>
-<li>一组相互独立的节点运营商（不少是知名基础设施公司）各自从<strong>多个</strong>数据源（各大中心化交易所、行情聚合商）取数；</li>
+<li>一组相互独立的节点运营商（不少是知名基础设施公司）各自从多个数据源（各大中心化交易所、行情聚合商）取数；</li>
 <li>每个节点对答案签名，提交到链上的聚合合约（Aggregator）；</li>
-<li>聚合合约把所有报价做一次聚合——<strong>取中位数</strong>，并按预设的上下限剔除明显离谱的值；</li>
-<li>中位数成为这一轮（round）的官方答案，任何合约都可以无许可地读取。</li>
+<li>聚合合约把所有报价取中位数，并按预设的上下限剔除明显离谱的值；</li>
+<li>中位数成为这一轮（round）的官方答案，任何合约都能读。</li>
 </ol>
-<p>为什么取中位数而不是平均数？先从一件生活里的事说起。假设你想卖掉自己的二手车，找了 10 个估价师。其中 9 个是实诚人，报价都在 8 万上下——7.9 万、8.0 万、8.1 万、8.2 万……可第 5 位恰好是你仇家，张口就报 80 万。</p>
+<p>为什么取中位数而不是平均数？10 个数里有 9 个在 8 万上下（7.9 万、8.0 万、8.1 万、8.2 万……），1 个是 80 万：</p>
 <ul>
-<li><strong>取平均数</strong>：(80 万 + 9 个八万出头) ÷ 10 ≈ 15 万。就凭一个捣乱的，均价凭空被拉高 7 万多——仇家得逞；</li>
-<li><strong>取中位数</strong>：把 10 个报价从低到高排成一排，取正中间第 5、6 位的平均。仇家报 80 万还是 8 亿都无所谓——他再离谱也只能被排到队尾，正中间那两位永远是实诚人。<strong>中位数天生抗捣乱</strong>。</li>
+<li><strong>取平均数</strong>：(80 万 + 9 个八万出头) ÷ 10 ≈ 15 万，一个异常值就把均价拉高 7 万多；</li>
+<li>取中位数：10 个数从低到高排，取正中间第 5、6 位的平均，还是 8 万出头。那个 80 万被排到了队尾，不影响结果。</li>
 </ul>
-<p>Chainlink 请十几家相互独立的节点运营商各报一次价、取中位数，防的正是”仇家节点”：想污染中位数，攻击者必须<strong>买通一半以上的报价员</strong>，收买一个报多离谱都没用；而平均数不一样——收买一个人报个极端值，就能把平均值拖飞（文末代码模拟会跑给你看，那里就是”仇家报 4 倍价”的版本）。这就是统计学版本的防弹衣。</p>
-<p>链上每个价格流还有两个关键参数，它俩决定了”链上的价格有多新鲜”，你可以在 <a href="https://data.chain.link/" target="_blank" rel="noopener">data.chain.link</a> 上逐个查看（机制细节，官方文档看<a href="https://docs.chain.link/data-feeds" target="_blank" rel="noopener">这里</a>）。你可以把 Chainlink 想成一位电台播报员，这两个参数就是他的工作守则：</p>
+<p>Chainlink 取中位数，防的就是某一个节点报离谱的价：想左右中位数，得买通一半以上的节点，买通一个报多离谱都没用（文末代码模拟会跑给你看）。</p>
+<p>每个价格流还有两个参数，决定链上的价格有多新，可以在 <a href="https://data.chain.link/" target="_blank" rel="noopener">data.chain.link</a> 上查看（机制细节，官方文档看<a href="https://docs.chain.link/data-feeds" target="_blank" rel="noopener">这里</a>）：</p>
 <ul>
-<li><strong>偏差阈值（Deviation Threshold）</strong>：价格相对上一次上链的值波动超过一定百分比，播报员才开口播一次新的。比如 ETH/USD 在以太坊主网是 0.5%——<strong>波动不到 0.5%，他就闭嘴不播</strong>，反正没什么可说的，播一次还得花一笔 gas 费（gas 是区块链的手续费：链上每一次写入、每一次计算都要付费，写得越勤花得越多）。这是为了省钱；</li>
-<li><strong>心跳（Heartbeat）</strong>：哪怕市场一整天风平浪静，最长每隔固定时间（ETH/USD 主网是 1 小时），播报员也必须定时播一次，证明自己还活着，防止”价格流假死没人管”。这是为了保命。</li>
+<li>偏差阈值（Deviation Threshold）：价格相对上一次上链的值波动超过一定百分比，才更新一次。比如 ETH/USD 在以太坊主网是 0.5%，波动不到 0.5% 就不更新，因为每次更新都要花 gas 费（gas 是区块链的手续费，链上每一次写入都要付费）。这是为了省钱；</li>
+<li><strong>心跳（Heartbeat）</strong>：市场再平静，最长每隔固定时间（ETH/USD 主网是 1 小时）也必须更新一次，证明这个价格流还在运行。这是为了防止价格流停了没人发现。</li>
 </ul>
-<p>这两个参数是一场拉锯战：阈值越小、心跳越短，价格越新鲜，但上链越勤、gas 越贵。主流交易对定得小（波动大、需求高），长尾资产定得大。但也正因为有”整点报时”这回事，接入方要心里有数：<strong>你读到的”最新价”，可能已经是一小时前的旧闻了</strong>。行情突变的那一小时里，这个时间差足够让清算逻辑做出完全相反的决策。</p>
-<h2 id="Pyth：从”订报纸”改成”到店自取”"><a href="#Pyth：从”订报纸”改成”到店自取”" class="headerlink" title="Pyth：从”订报纸”改成”到店自取”"></a>Pyth：从”订报纸”改成”到店自取”</h2><p>Chainlink 是”推”模型：报价员主动把价格送上链，链上常驻一个最新值，谁用谁读——像订报纸，每天准时塞进你家信箱，不管你今天看没看，油墨钱（gas 费）一分不少。Pyth 反过来，是个”拉”模型，而且它把数据源这件事直接做到了源头——<strong>数据发布方（publisher）就是交易所和顶级做市商自己</strong>（做市商：持续在买卖两边挂单报价、让大家随时都能成交的机构，比如 Jump 这类），等于以前是二手贩子转述交易所报价，现在是交易所本人亲自到岗报数。</p>
-<p>Pyth 的链上合约平时并不保存实时价格。当你的交易需要价格时，在交易里顺手夹一张价格更新证明（由中继器——帮 Pyth 把链下数据搬上链的专用”搬运工”——从 Pyth 网络同步过来），合约验证后即取即用，用完不存——像到店自取，要一次取一次，没人替你囤报纸。这个设计换来两个好处：不用为高频推送烧 gas，而且数据来自一手行情、更新达到<strong>亚秒级</strong>，比 Chainlink 的整点播报新鲜得多。代价是接入复杂度上升，且价格跟着交易走，适合永续合约这种对时效极度饥饿的场景——还记得永续合约的标记价格吗？多交易所现货取指数（把几家交易所的报价加权平均成一个大盘价），那其实就是预言机最朴素的雏形，Pyth 等于把这个雏形交还给交易所本人来供电。Pyth 的接入细节，官方文档看<a href="https://docs.pyth.network" target="_blank" rel="noopener">这里</a>。</p>
-<h2 id="TWAP：一台骗不动的体重秤"><a href="#TWAP：一台骗不动的体重秤" class="headerlink" title="TWAP：一台骗不动的体重秤"></a>TWAP：一台骗不动的体重秤</h2><p>上面两条路线都要”额外搭一套基础设施”。而 Uniswap V3 说：不用麻烦，我自己就能当预言机，办法叫 <strong>TWAP（Time-Weighted Average Price，时间加权平均价）</strong>。</p>
-<p>原理直觉很简单。想象一台体重秤，天天自动帮你记体重，报的是<strong>一周平均值</strong>。某天晚上你暴饮暴食，重了三斤？没关系，摊到七天里，平均体重几乎纹丝不动——单看周平均，那一晚的放纵完全看不出来。想骗过这台秤，你就得连着吃七天大餐——那可不是”一时嘴馋”，是”生活方式”了，成本完全不在一个量级。</p>
-<p>放到合约里，它维护一个累积器，每个区块都做一件事：</p>
+<p>两个参数是取舍：阈值越小、心跳越短，价格越新鲜，但更新越勤、gas 越贵。主流交易对定得小（波动大、需求高），长尾资产定得大。接入方要清楚：你读到的”最新价”可能已经是一小时前的，行情突变的那一小时里，这个时间差足够让清算逻辑做出完全相反的判断。</p>
+<h2 id="Pyth：按需拉取价格"><a href="#Pyth：按需拉取价格" class="headerlink" title="Pyth：按需拉取价格"></a>Pyth：按需拉取价格</h2><p>Chainlink 是”推”模型：节点主动把价格送上链，链上常驻一个最新值，谁用谁读。Pyth 是”拉”模型，价格由数据发布方（publisher）提供，发布方就是交易所和顶级做市商自己（做市商：持续在买卖两边挂单报价、让大家随时都能成交的机构，比如 Jump 这类）。</p>
+<p>Pyth 的链上合约平时不保存实时价格。你的交易需要价格时，在交易里附一份价格更新证明（由中继器从 Pyth 网络同步过来，中继器就是帮 Pyth 把链下数据搬上链的程序），合约验证后即取即用，用完不存。好处有两个：不用为高频推送花 gas；数据来自一手行情，更新达到亚秒级，比 Chainlink 新鲜得多。代价是接入更复杂，适合永续合约这种对时效要求高的场景。永续合约的标记价格是多交易所现货的加权平均价（指数），这是最朴素的一种预言机。Pyth 的接入细节，官方文档看<a href="https://docs.pyth.network" target="_blank" rel="noopener">这里</a>。</p>
+<h2 id="TWAP：取一段时间的均价"><a href="#TWAP：取一段时间的均价" class="headerlink" title="TWAP：取一段时间的均价"></a>TWAP：取一段时间的均价</h2><p>上面两条路线都要额外搭一套基础设施。Uniswap V3 的做法是自己当预言机：TWAP（Time-Weighted Average Price，时间加权平均价）。</p>
+<p>一个区块的瞬时价格可以被操纵，但一段时间的平均值很难，因为操纵者得让虚高价格占住整个时间窗口。合约里维护一个累积器，每个区块都做一件事：</p>
 <figure class="highlight plain"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line">累积器 += 当前现货价 × 距上个区块的时间</span><br></pre></td></tr></table></figure>
 <p>任意时刻想算”过去 N 分钟的均价”，只需要：</p>
 <figure class="highlight plain"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line">TWAP = (累积器现在 - 累积器 N 分钟前) / N 分钟</span><br></pre></td></tr></table></figure>
-<p>这就是个朴素的积分再除以时间——初中学的”平均速度 = 路程 / 时间”，换了个马甲。但它有一个精妙的性质：<strong>短时间的价格尖刺，几乎推不动平均值</strong>。攻击者把一个区块的价格拉到 3 倍，这个尖刺只给累积器贡献了”1 个区块 × 3 倍价”的一点增量，摊进 30 分钟窗口，连水花都看不见。想让 TWAP 真的动起来，攻击者必须让虚高价格<strong>占住窗口的大部分时间</strong>——也就是持续砸钱扛住滑点（自己越买价越高的损耗：想维持虚高价，每一步都得吃下越来越贵的卖单）、硬撑价格。池子越浅砸钱越少？不，池子越浅，维持虚高所需的持续买盘相对越明显，而且你是在跟全世界的套利机器人（自动赚取两个市场之间差价的程序：你把 A 处价格拉高，它就把 B 处的便宜币搬到 A 处卖，顺手把价差抹平）对线，人家会把你拉的价格瞬间搬平。操纵 TWAP 从”一笔交易的手续费”变成了”一场旷日持久的烧钱大战”，还得打得赢套利大军，性价比归零。</p>
-<p>代价是什么？<strong>慢</strong>。TWAP 是后视镜：它看的是过去 30 分钟的路，不是眼前的悬崖。真实暴跌发生时，30 分钟窗口的均价还挂在半山腰。拿它当清算依据的协议，在瀑布行情里会”看错账”：抵押品实际已经跌成渣，TWAP 显示的估值还岁月静好，清算迟迟不触发，坏账越滚越大。2022 年 5 月 UST（当年的头部稳定币之一，崩盘时几天内从锚定的 1 美元跌到几美分）崩盘那几天，不少依赖 TWAP 喂价的协议就吃足了迟钝的亏。安全性的代价从来不会消失，只会换个地方收钱：现货价新鲜但容易被拉，TWAP 抗拉但迟钝——选哪个，取决于你的协议更怕哪一种死法。</p>
-<h2 id="案发现场：一个年轻人搬走-1-14-亿美元"><a href="#案发现场：一个年轻人搬走-1-14-亿美元" class="headerlink" title="案发现场：一个年轻人搬走 1.14 亿美元"></a>案发现场：一个年轻人搬走 1.14 亿美元</h2><p>理论讲完，讲个真事，当故事听。时间拨回 2022 年 10 月 11 日的晚上，舞台是 Solana（以太坊之外的一条主流公链，速度快、费用低）上的借贷协议 Mango Markets，主角是个叫 Avraham Eisenberg 的年轻人。他的表演一共五幕：</p>
-<p>第一幕，<strong>挑一台好骗的秤</strong>。Mango 给抵押品估值，用的是 MNGO——它自家治理代币（持有者可以对协议事务投票的项目代币，多数 DeFi 项目都会发一个）的现货价。这个币的市场浅得像个水洼，几百美元的单子都能砸出明显水花。</p>
-<p>第二幕，<strong>左右手互搏拉盘</strong>。他准备了两个自己控制的账户，在 MNGO 现货和永续市场里自买自卖：左手 100 美元卖给右手 110，右手再 120 卖回给左手……成交价就这么被”喊”上去了，几美分的币一路喊到接近一美元——十倍级的账面暴涨，实际动用的本金并不大。</p>
-<p>第三幕，<strong>让秤认下这个数</strong>。Mango 的预言机忠实地读到了这个被拉爆的”市场价格”。于是他手里那一堆 MNGO，估值瞬间膨胀成一笔纸面巨款。</p>
-<p>第四幕，<strong>拿纸面富贵换真金白银</strong>。他拿这些虚增的 MNGO 当抵押品，从 Mango 国库（协议自己的公共资金池）借出 USDC、BTC、SOL（Solana 链的原生代币）等硬通货，总价值约 <strong>1.14 亿美元</strong>。</p>
-<p>第五幕，<strong>谢幕离场</strong>。随后任由仓位爆掉，抵押品砸回市场，全剧终。</p>
-<p>事后相当魔幻：双方谈判，约 6700 万美元被返还，攻击者一度留下约 4700 万，还公开宣称这是”合法利用了代码允许的规则”。三个月后他在波多黎各被捕，后被定罪——法律层面的拉扯比代码还精彩，但那是另一个故事了。</p>
-<p>复盘时有一刀必须切准：<strong>Chainlink 没有被黑，Solana 也没有被黑</strong>。出事的是 Mango 选秤的眼光——把一个深度极浅（流动性极差）的小币现货价，直接当成了金融真值。这也是我想划的重点：<strong>在预言机事故里，”秤选错了”远比”报价员集体叛变”更常见</strong>。攻破 Chainlink 的节点网络要买通多数节点，成本是天文数字；而选错数源，开两个账户对倒几下就够了。这也是为什么主流借贷协议上架新资产那么谨慎：抵押品规模必须远小于喂价源的流动性，小币要么限制借款上限，要么干脆不给额度。一句话教训：<strong>再先进的锁，也拦不住你把假钞当真钱收进金库——喂进系统的那个数，首先得配得上”价格”两个字</strong>。</p>
-<h3 id="把-Mango-案算成一笔账"><a href="#把-Mango-案算成一笔账" class="headerlink" title="把 Mango 案算成一笔账"></a>把 Mango 案算成一笔账</h3><p>五幕剧看完，把它摊开成一张账单。下面按公开报道与法庭文书的口径整理，个别中间量各来源略有出入，取量级看：</p>
+<p>这就是平均速度 = 路程 / 时间。它的性质是：短时间的价格尖刺几乎推不动平均值。攻击者把一个区块的价格拉到 3 倍，这个尖刺只给累积器贡献”1 个区块 × 3 倍价”的一点增量，摊进 30 分钟窗口就看不见了。想让 TWAP 真的动起来，必须让虚高价格占住窗口的大部分时间，也就是持续买入硬撑价格，每一步都得吃下越来越贵的卖单（滑点）。池子越浅，维持虚高所需的持续买盘越显眼，全世界的套利机器人（自动赚取两个市场之间差价的程序）会把你拉高的价格瞬间搬平。所以操纵 TWAP 的成本从一笔手续费变成了持续几十分钟的买卖损耗，不划算。</p>
+<p>代价是慢。TWAP 看的是过去 30 分钟，不是眼前。真实暴跌发生时，30 分钟窗口的均价还挂在半山腰：抵押品实际已经大跌，TWAP 显示的估值还没跟上，清算迟迟不触发，坏账越滚越大。2022 年 5 月 UST（当年的头部稳定币之一，崩盘时几天内从锚定的 1 美元跌到几美分）崩盘那几天，不少依赖 TWAP 喂价的协议就吃足了反应慢的亏。现货价新鲜但容易被拉，TWAP 抗拉但慢，选哪个取决于协议更怕哪一种。</p>
+<h2 id="案例：Mango-Markets-被搬走-1-14-亿美元"><a href="#案例：Mango-Markets-被搬走-1-14-亿美元" class="headerlink" title="案例：Mango Markets 被搬走 1.14 亿美元"></a>案例：Mango Markets 被搬走 1.14 亿美元</h2><p>2022 年 10 月 11 日，Solana（以太坊之外的一条主流公链，速度快、费用低）上的借贷协议 Mango Markets 被一个叫 Avraham Eisenberg 的人搬走约 1.14 亿美元。过程分五步：</p>
+<p>第一步，选目标。Mango 给抵押品估值用的是 MNGO 的现货价，MNGO 是它自家的治理代币（持有者可以对协议事务投票的项目代币，多数 DeFi 项目都会发一个）。这个币的市场很浅，几百美元的单子就能砸出明显的价格波动。</p>
+<p>第二步，拉盘。他用两个自己控制的账户，在 MNGO 现货和永续市场里自买自卖：一个账户 100 美元卖给另一个 110，再 120 卖回来。成交价就这么被抬上去，几美分的币一路抬到接近一美元，账面涨了十倍，实际动用的本金并不大。</p>
+<p>第三步，估值跟着涨。Mango 的预言机读到的就是这个被拉起来的价格，他手里那一堆 MNGO 的估值跟着膨胀成一笔纸面巨款。</p>
+<p>第四步，借出真钱。他拿这些虚增的 MNGO 当抵押品，从 Mango 的资金池借出 USDC、BTC、SOL（Solana 链的原生代币）等，总价值约 1.14 亿美元。</p>
+<p>第五步，离场。他任由仓位爆掉，抵押品砸回市场。</p>
+<p>事后双方谈判，约 6700 万美元被返还，攻击者一度留下约 4700 万，他还公开宣称这是”合法利用了代码允许的规则”。三个月后他在波多黎各被捕，后被定罪。</p>
+<p>Chainlink 没有被黑，Solana 也没有被黑。出事的是 Mango 选的价源：把一个流动性极差的小币现货价，直接当成了定价依据。预言机事故里，价源选错远比报价节点集体作恶更常见。攻破 Chainlink 的节点网络要买通多数节点，成本是天文数字；选错价源，开两个账户对倒几下就够了。所以主流借贷协议上架新资产都很谨慎：抵押品规模必须远小于喂价源的流动性，小币要么限制借款上限，要么不给额度。</p>
+<h3 id="把-Mango-案算成一笔账"><a href="#把-Mango-案算成一笔账" class="headerlink" title="把 Mango 案算成一笔账"></a>把 Mango 案算成一笔账</h3><p>把这笔账摊开。下面按公开报道与法庭文书的口径整理，个别数字各来源略有出入，看量级：</p>
 <div class="table-container">
 <table>
 <thead>
@@ -474,12 +472,12 @@
 <tr>
 <td>拉盘手法</td>
 <td>现货与永续市场自买自卖</td>
-<td>左手 100 卖给右手 110，几美分一路喊到接近一美元——账面十倍级，真实流通盘纹丝没动</td>
+<td>一个账户 100 卖给另一个 110，几美分一路抬到接近一美元，账面十倍级，真实流通盘没动</td>
 </tr>
 <tr>
 <td>抵押品账面</td>
-<td>从约 500 万膨胀成足以覆盖约 1.14 亿借款的”纸面巨款”</td>
-<td>Mango 的喂价忠实读下了这个被喊出来的价格</td>
+<td>从约 500 万膨胀成足以覆盖约 1.14 亿借款的纸面巨款</td>
+<td>Mango 的喂价读到的就是这个被抬起来的价格</td>
 </tr>
 <tr>
 <td>借出资产</td>
@@ -494,44 +492,43 @@
 </tbody>
 </table>
 </div>
-<p>算一笔最朴素的账：投入约 500 万，搬走约 1.14 亿——<strong>每投入 1 美元，搬走 20 美元开外</strong>。这几十倍的”杠杆”不是市场给的，是那台只认现货价的秤给的：秤认下了虚高的价格，纸面抵押立刻兑换成真借款额度。再看谁买单：谈判追回约 6700 万，净窟窿约 4700 万，由 Mango 的偿付能力兜底；MNGO 价格崩塌、协议从此一蹶不振，持有者与做市商一起陪葬。</p>
-<p>一句话点题：<strong>这约 1.14 亿美元没有破解任何一行代码。喂价源选错——拿低流动性现货价当抵押品定价——等于把秤交给想骗保的人；攻击者没撬任何一把锁，他只是给坏秤喂了个好价钱。</strong></p>
-<h2 id="防御清单"><a href="#防御清单" class="headerlink" title="防御清单"></a>防御清单</h2><p>理论讲完，把实操层面的防御手段整理成清单，接入任何需要价格的协议时逐条打钩：</p>
+<p>投入约 500 万，搬走约 1.14 亿，每投入 1 美元搬走 20 美元开外，这个杠杆是只认现货价的喂价给的。买单的是 Mango 协议：MNGO 价格崩塌后协议一蹶不振，持有者与做市商一起亏。</p>
+<h2 id="防御清单"><a href="#防御清单" class="headerlink" title="防御清单"></a>防御清单</h2><p>接入任何需要价格的协议时，对照这份清单：</p>
 <ul>
-<li><strong>别用单一现货价</strong>：优先 TWAP（Uniswap V3 内置）或多源聚合，天然免疫单块操纵；</li>
-<li><strong>选对秤</strong>：喂价来源的流动性必须显著大于抵押品规模；小市值资产的借贷池要限制规模，甚至拒绝接入；</li>
+<li><strong>别用单一现货价</strong>：优先 TWAP（Uniswap V3 内置）或多源聚合，单个区块的操纵对它们无效；</li>
+<li><strong>价源的流动性要够</strong>：喂价来源的流动性必须明显大于抵押品规模；小市值资产的借贷池要限制规模，甚至不接入；</li>
 <li><strong>用带聚合的多节点网络</strong>：Chainlink 这类中位数聚合方案，并配好偏差阈值和心跳参数，同时清楚自己读到的价格最多”旧”多久；</li>
-<li><strong>盯住播报员</strong>：把链上喂价与外部参考价实时比对，偏差超阈值就告警甚至熔断。这也是参数化保险的天然触发器——<a href="https://lucifer.ren/blog/2026/04/22/web3-defi-insurance/" title="DeFi 保险：谁来保护你的链上资产？">DeFi 保险</a>那篇里提过，有的保单直接写着”Chainlink 喂价偏差超过 10% 触发赔付”，把预言机故障变成可理赔的确定性事件；</li>
-<li><strong>交易内自校验</strong>：如果用 Pyth，检查返回的置信区间（Pyth 给每个报价附带一个”价格可能浮动的范围”，范围越宽说明各家数据源分歧越大、这个价越不可信），置信度过宽就拒绝交易，宁可不做也不做错。</li>
+<li><strong>监控喂价</strong>：把链上喂价与外部参考价实时比对，偏差超阈值就告警甚至熔断。这也是参数化保险的触发条件，<a href="https://lucifer.ren/blog/2026/04/22/web3-defi-insurance/" title="DeFi 保险：谁来保护你的链上资产？">DeFi 保险</a>那篇里提过，有的保单直接写着”Chainlink 喂价偏差超过 10% 触发赔付”；</li>
+<li><strong>交易内自校验</strong>：如果用 Pyth，检查返回的置信区间（Pyth 给每个报价附带一个价格可能浮动的范围，范围越宽说明各家数据源分歧越大、这个价越不可信），置信度过宽就拒绝交易。</li>
 </ul>
-<h2 id="代码模拟"><a href="#代码模拟" class="headerlink" title="代码模拟"></a>代码模拟</h2><p>照例动手写代码加深理解，两段都是纯标准库，<code>python3</code> 直接跑。</p>
-<h3 id="模拟一：10-个报价员里混进一个叛徒"><a href="#模拟一：10-个报价员里混进一个叛徒" class="headerlink" title="模拟一：10 个报价员里混进一个叛徒"></a>模拟一：10 个报价员里混进一个叛徒</h3><p>模拟 Chainlink 的聚合逻辑：10 个独立节点各自取数报价，正常报价在真实价格 2000 附近小幅抖动，然后我们让第 7 号节点叛变，报出一个 4 倍的极端价 8000。分别用平均数和中位数聚合，看看谁扛得住。</p>
+<h2 id="代码模拟"><a href="#代码模拟" class="headerlink" title="代码模拟"></a>代码模拟</h2><p>两段模拟都用纯标准库，<code>python3</code> 直接跑。</p>
+<h3 id="模拟一：10-个节点里-1-个报假价"><a href="#模拟一：10-个节点里-1-个报假价" class="headerlink" title="模拟一：10 个节点里 1 个报假价"></a>模拟一：10 个节点里 1 个报假价</h3><p>模拟 Chainlink 的聚合逻辑：10 个独立节点各自报价，正常报价在真实价格 2000 附近小幅抖动，让第 7 号节点报出一个 4 倍的极端价 8000。分别用平均数和中位数聚合，看结果差多少。</p>
 <figure class="highlight python"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br><span class="line">21</span><br><span class="line">22</span><br><span class="line">23</span><br><span class="line">24</span><br><span class="line">25</span><br></pre></td><td class="code"><pre><span class="line"><span class="comment"># 模拟一：10 个预言机节点喂价，其中 1 个被操纵，平均数 vs 中位数</span></span><br><span class="line"><span class="keyword">import</span> random</span><br><span class="line"><span class="keyword">import</span> statistics</span><br><span class="line"></span><br><span class="line">random.seed(<span class="number">42</span>)  <span class="comment"># 固定随机种子，保证结果可复现</span></span><br><span class="line"></span><br><span class="line">TRUE_PRICE = <span class="number">2000.0</span>  <span class="comment"># 真实价格 2000 USDC</span></span><br><span class="line"></span><br><span class="line"><span class="comment"># 10 个独立节点各自取数，正常报价 = 真实价格 ± 少量噪声</span></span><br><span class="line">quotes = [round(TRUE_PRICE + random.uniform(<span class="number">-8</span>, <span class="number">8</span>), <span class="number">2</span>) <span class="keyword">for</span> _ <span class="keyword">in</span> range(<span class="number">10</span>)]</span><br><span class="line"></span><br><span class="line"><span class="comment"># 第 7 号节点被黑（或被收买），报出一个 4 倍的极端价</span></span><br><span class="line">quotes[<span class="number">6</span>] = <span class="number">8000.0</span></span><br><span class="line"></span><br><span class="line">print(<span class="string">"10 个节点的报价："</span>)</span><br><span class="line"><span class="keyword">for</span> i, q <span class="keyword">in</span> enumerate(quotes):</span><br><span class="line">    tag = <span class="string">"  &lt;-- 被操纵"</span> <span class="keyword">if</span> i == <span class="number">6</span> <span class="keyword">else</span> <span class="string">""</span></span><br><span class="line">    print(<span class="string">f"  节点 <span class="subst">&#123;i&#125;</span>: <span class="subst">&#123;q&#125;</span><span class="subst">&#123;tag&#125;</span>"</span>)</span><br><span class="line"></span><br><span class="line">mean = statistics.mean(quotes)</span><br><span class="line">median = statistics.median(quotes)</span><br><span class="line"></span><br><span class="line">print(<span class="string">f"\n真实价格: <span class="subst">&#123;TRUE_PRICE&#125;</span>"</span>)</span><br><span class="line">print(<span class="string">f"平均数聚合: <span class="subst">&#123;mean:<span class="number">.2</span>f&#125;</span>  偏离真实价格 <span class="subst">&#123;(mean/TRUE_PRICE<span class="number">-1</span>)*<span class="number">100</span>:+<span class="number">.2</span>f&#125;</span>%"</span>)</span><br><span class="line">print(<span class="string">f"中位数聚合: <span class="subst">&#123;median:<span class="number">.2</span>f&#125;</span>  偏离真实价格 <span class="subst">&#123;(median/TRUE_PRICE<span class="number">-1</span>)*<span class="number">100</span>:+<span class="number">.2</span>f&#125;</span>%"</span>)</span><br></pre></td></tr></table></figure>
 <p>运行输出（<code>python3 sim1_median.py</code>）：</p>
 <figure class="highlight plain"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br></pre></td><td class="code"><pre><span class="line">10 个节点的报价：</span><br><span class="line">  节点 0: 2002.23</span><br><span class="line">  节点 1: 1992.4</span><br><span class="line">  节点 2: 1996.4</span><br><span class="line">  节点 3: 1995.57</span><br><span class="line">  节点 4: 2003.78</span><br><span class="line">  节点 5: 2002.83</span><br><span class="line">  节点 6: 8000.0  &lt;-- 被操纵</span><br><span class="line">  节点 7: 1993.39</span><br><span class="line">  节点 8: 1998.75</span><br><span class="line">  节点 9: 1992.48</span><br><span class="line"></span><br><span class="line">真实价格: 2000.0</span><br><span class="line">平均数聚合: 2597.78  偏离真实价格 +29.89%</span><br><span class="line">中位数聚合: 1997.58  偏离真实价格 -0.12%</span><br></pre></td></tr></table></figure>
-<p><img src="https://lucifer.ren/blog/images/web3/oracle-median-vs-mean.png" alt="10 个节点里有 1 个叛徒：平均数被拖偏近 30%，中位数只偏 0.12%"></p>
-<p>一目了然：同样是 1/10 的叛徒，平均数被拖偏近 30%（够触发一轮大规模误清算了），中位数只偏了 0.12%，几乎无感。原因在直觉上也说得通：把 8000 塞进排好序的队伍里，它只能站在队尾，中间位置的数还是那 9 个诚实的报价。<strong>中位数聚合把”收买一个报价员”的攻击收益打成了零</strong>，攻击者只剩一条路：收买一半以上的节点——而节点是相互独立的运营商，让它们合谋的成本，就是 Chainlink 安全性的定价。</p>
-<h3 id="模拟二：闪电贷拉盘，TWAP-装睡"><a href="#模拟二：闪电贷拉盘，TWAP-装睡" class="headerlink" title="模拟二：闪电贷拉盘，TWAP 装睡"></a>模拟二：闪电贷拉盘，TWAP 装睡</h3><p>模拟第二节讲的闪电贷攻击：一个 10000 ETH / 2000 万 USDC 的池子（现货价 2000），攻击者用闪电贷把价格拉到 3 倍。我们分别看<strong>攻击块的现货价</strong>和<strong>30 分钟窗口的 TWAP</strong>，并且做一个对攻击者相当慷慨的设定：让他拉出的 6000 在链上站稳整整一个区块（真实的闪电贷攻击里，拉盘和砸盘在同一笔交易内完成，连这个区块都留不下）。</p>
+<p><img src="https://lucifer.ren/blog/images/web3/oracle-median-vs-mean.png" alt="10 个节点里有 1 个报假价：平均数被拖偏近 30%，中位数只偏 0.12%"></p>
+<p>中位数稳的原因：8000 排在队尾，中间位置的数还是那 9 个正常报价。买通一个节点对中位数没有影响，攻击者只能买通一半以上，而节点是相互独立的运营商，让它们合谋的成本就是 Chainlink 的安全成本。</p>
+<h3 id="模拟二：闪电贷拉盘下的-TWAP"><a href="#模拟二：闪电贷拉盘下的-TWAP" class="headerlink" title="模拟二：闪电贷拉盘下的 TWAP"></a>模拟二：闪电贷拉盘下的 TWAP</h3><p>模拟第二节的闪电贷攻击：一个 10000 ETH / 2000 万 USDC 的池子（现货价 2000），攻击者用闪电贷把价格拉到 3 倍。分别看攻击块的现货价和 30 分钟窗口的 TWAP。这里对攻击者做了一个宽松的设定：让他拉出的 6000 在链上站稳整整一个区块，真实的闪电贷攻击里拉盘和砸盘在同一笔交易内完成，连这个区块都留不下。</p>
 <figure class="highlight python"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br><span class="line">21</span><br><span class="line">22</span><br><span class="line">23</span><br><span class="line">24</span><br><span class="line">25</span><br><span class="line">26</span><br><span class="line">27</span><br><span class="line">28</span><br><span class="line">29</span><br><span class="line">30</span><br><span class="line">31</span><br><span class="line">32</span><br><span class="line">33</span><br><span class="line">34</span><br><span class="line">35</span><br><span class="line">36</span><br><span class="line">37</span><br><span class="line">38</span><br><span class="line">39</span><br><span class="line">40</span><br></pre></td><td class="code"><pre><span class="line"><span class="comment"># 模拟二：闪电贷单块拉盘 3 倍，spot price vs 30 分钟窗口 TWAP</span></span><br><span class="line"><span class="keyword">import</span> math</span><br><span class="line"></span><br><span class="line"><span class="comment"># 一个 x*y=k 的池子：10000 ETH / 2000 万 USDC，现货价 2000 USDC/ETH</span></span><br><span class="line">reserve_eth = <span class="number">10000.0</span></span><br><span class="line">reserve_usdc = <span class="number">20</span>_000_000<span class="number">.0</span></span><br><span class="line"></span><br><span class="line"></span><br><span class="line"><span class="function"><span class="keyword">def</span> <span class="title">spot_price</span><span class="params">(x: float, y: float)</span> -&gt; float:</span></span><br><span class="line">    <span class="string">"""现货价 = USDC 储备 / ETH 储备"""</span></span><br><span class="line">    <span class="keyword">return</span> y / x</span><br><span class="line"></span><br><span class="line"></span><br><span class="line"><span class="comment"># 攻击者用闪电贷借来巨额 USDC，把价格拉到 3 倍（6000）</span></span><br><span class="line">target_price = <span class="number">3</span> * spot_price(reserve_eth, reserve_usdc)</span><br><span class="line"><span class="comment"># 恒定乘积下，买入后新 USDC 储备满足 new_y^2 / k = target_price</span></span><br><span class="line">k = reserve_eth * reserve_usdc</span><br><span class="line">new_usdc = math.sqrt(target_price * k)</span><br><span class="line">buy_amount = new_usdc - reserve_usdc</span><br><span class="line"></span><br><span class="line">print(<span class="string">f"拉盘前现货价: <span class="subst">&#123;spot_price(reserve_eth, reserve_usdc):<span class="number">.2</span>f&#125;</span> USDC/ETH"</span>)</span><br><span class="line">print(<span class="string">f"把价格拉到 3 倍需要单笔买入: <span class="subst">&#123;buy_amount/<span class="number">1e6</span>:<span class="number">.2</span>f&#125;</span> 百万 USDC（闪电贷借的，无需自有资金）"</span>)</span><br><span class="line"></span><br><span class="line"><span class="comment"># TWAP 累积器：每个区块把「现货价 x 区块时长」累加进去，均值 = 累积量差 / 时间差</span></span><br><span class="line">BLOCK_TIME = <span class="number">12</span>  <span class="comment"># 秒</span></span><br><span class="line">WINDOW = <span class="number">30</span> * <span class="number">60</span>  <span class="comment"># 30 分钟</span></span><br><span class="line">blocks = int(WINDOW / BLOCK_TIME) + <span class="number">1</span>  <span class="comment"># 覆盖整个窗口</span></span><br><span class="line"></span><br><span class="line"><span class="comment"># 攻击前的区块价格都在 2000 附近，最后一个区块是"攻击块"，价格 6000</span></span><br><span class="line">cumulative = <span class="number">0.0</span></span><br><span class="line">prices = []</span><br><span class="line"><span class="keyword">for</span> b <span class="keyword">in</span> range(blocks):</span><br><span class="line">    p = spot_price(reserve_eth, reserve_usdc) <span class="keyword">if</span> b &lt; blocks - <span class="number">1</span> <span class="keyword">else</span> target_price</span><br><span class="line">    prices.append(p)</span><br><span class="line">    cumulative += p * BLOCK_TIME</span><br><span class="line"></span><br><span class="line">twap = cumulative / (len(prices) * BLOCK_TIME)</span><br><span class="line"></span><br><span class="line">print(<span class="string">f"\n攻击块的现货价: <span class="subst">&#123;prices[<span class="number">-1</span>]:<span class="number">.2</span>f&#125;</span> USDC/ETH（比正常价高 <span class="subst">&#123;prices[<span class="number">-1</span>]/prices[<span class="number">0</span>]<span class="number">-1</span>:+<span class="number">.0</span>%&#125;</span>）"</span>)</span><br><span class="line">print(<span class="string">f"30 分钟窗口 TWAP: <span class="subst">&#123;twap:<span class="number">.2</span>f&#125;</span> USDC/ETH（只比正常价高 <span class="subst">&#123;twap/prices[<span class="number">0</span>]<span class="number">-1</span>:+<span class="number">.2</span>%&#125;</span>）"</span>)</span><br></pre></td></tr></table></figure>
 <p>运行输出（<code>python3 sim2_twap.py</code>）：</p>
 <figure class="highlight plain"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br></pre></td><td class="code"><pre><span class="line">拉盘前现货价: 2000.00 USDC/ETH</span><br><span class="line">把价格拉到 3 倍需要单笔买入: 14.64 百万 USDC（闪电贷借的，无需自有资金）</span><br><span class="line"></span><br><span class="line">攻击块的现货价: 6000.00 USDC/ETH（比正常价高 +200%）</span><br><span class="line">30 分钟窗口 TWAP: 2026.49 USDC/ETH（只比正常价高 +1.32%）</span><br></pre></td></tr></table></figure>
 <p><img src="https://lucifer.ren/blog/images/web3/oracle-spot-vs-twap.png" alt="闪电贷拉盘时：现货价飙升 200%，30 分钟 TWAP 只动 1.32%"></p>
-<p>同一个攻击动作，两种秤给出了两个世界：现货价飙升 200%，借贷协议的抵押品估值跟着原地起飞；TWAP 只动了 1.32%，攻击块那根尖刺被摊进 30 分钟的时间长河里，几乎没溅起水花。顺带注意那笔 1464 万美元的买入——这就是闪电贷存在的意义，攻击者不需要一分钱自有资金，只需要支付手续费。而如果他面对的是 TWAP，想让 30 分钟均价真的涨到 6000，就得让大部分区块都站在虚高价上，一边扛着滑点一边和套利机器人对线，这场战争的军费足够直接买下一个 Mango。</p>
-<h2 id="总结"><a href="#总结" class="headerlink" title="总结"></a>总结</h2><p>把全文浓缩成三句话：</p>
+<p>同一个攻击，现货价原地涨了 3 倍，借贷协议如果读它会跟着高估抵押品；TWAP 只动了 1.32%，因为攻击块那根尖刺被摊进了 30 分钟的窗口。那笔买入是闪电贷借的，攻击者不需要自有资金，只付手续费。想对 TWAP 做同样的事，就得让大部分区块都维持在虚高价上，一边扛滑点一边和套利机器人对抗，成本要高得多。</p>
+<h2 id="总结"><a href="#总结" class="headerlink" title="总结"></a>总结</h2><p>记住三条：</p>
 <ol>
-<li><strong>链上没有真值，只有别人塞进来的纸条。</strong> 智能合约是确定性孤岛，所有外部价格都必须经由预言机写入，而”谁写的、凭什么信”是预言机的核心命题；</li>
-<li><strong>任何单一价格源，要么能被买，要么能被拉。</strong> 项目方自己的喇叭可以谎报，小池子现货价可以被闪电贷单块改写，连中位数聚合也只是在提高作恶成本而非消除作恶可能；</li>
-<li><strong>预言机安全的本质，是让操纵的账单大于操纵的收益。</strong> 多节点中位数让收买变成”买下一半网络”，TWAP 让改价变成”长期烧钱大战”，多源交叉验证让谎报变得无处遁形——没有银弹，只有不断加高的作恶账单。</li>
+<li>智能合约读不到链外数据，所有外部价格都由预言机写进链上，谁写的、凭什么信，是预言机的核心问题；</li>
+<li><strong>单一价格源要么能被收买，要么能被拉动</strong>：项目方自己喂价可以谎报，小池子现货价可以被闪电贷在一个区块内改写，中位数聚合也只是提高作恶成本；</li>
+<li><strong>预言机安全就是让操纵的成本大于收益</strong>：多节点中位数让收买变成买下一半网络，TWAP 让改价变成持续几十分钟的买卖损耗，多源交叉验证让谎报更容易被发现。没有一劳永逸的方案，只有不断抬高的作恶成本。</li>
 </ol>
-<p>学习建议：打开 <a href="https://data.chain.link/" target="_blank" rel="noopener">data.chain.link</a>，挑一个你熟悉的价格流（比如 ETH/USD），盯着它的历史轮次看一会儿，看看偏差阈值和心跳写的是多少，再想想：如果明天市场上演 312（2020 年 3 月 12 日，一天之内连环暴跌、市场瞬间腰斩的那次行情）那样的瀑布，这组参数下，链上价格会落后现货多久？纸上得来终觉浅，价格流面前见真章。</p>
-<p>最后留个钩子：预言机负责把价格送进来，但<strong>什么顺序用这个价格</strong>是另一门学问——清算机器人抢跑喂价更新的排序博弈，是 MEV（Maximal Extractable Value，最大可提取价值：靠决定交易顺序、见缝插针插入自己的交易赚到的额外利润）供应链里最肥美的一环，那片战场我们在<a href="https://lucifer.ren/blog/2026/11/13/web3-mev-supply-chain/">《预言机的另一半：MEV 与出块拍卖》</a>里再会。</p>
+<p>可以打开 <a href="https://data.chain.link/" target="_blank" rel="noopener">data.chain.link</a>，挑一个熟悉的价格流（比如 ETH/USD），看它的偏差阈值和心跳是多少，再想想：如果出现 312（2020 年 3 月 12 日，一天之内连环暴跌、市场瞬间腰斩的那次行情）那样的行情，这组参数下链上价格会落后现货多久。</p>
+<p>价格送进来之后，按什么顺序使用这个价格是另一个问题：清算机器人抢在喂价更新前后的排序博弈，是 MEV（Maximal Extractable Value，最大可提取价值：靠决定交易顺序、插入自己的交易赚到的额外利润）的一部分，见<a href="https://lucifer.ren/blog/2026/11/13/web3-mev-supply-chain/">《MEV 的另一半：合并后的出块拍卖》</a>。</p>
 <h2 id="相关阅读"><a href="#相关阅读" class="headerlink" title="相关阅读"></a>相关阅读</h2><ul>
-<li><a href="https://lucifer.ren/blog/2025/08/14/web3-defi/" title="探索 DeFi 借贷与收益率交易的无限潜力">《探索 DeFi 借贷与收益率交易的无限潜力》</a>：清算正是靠预言机触发，闪电贷也是本文攻击手法的弹药库</li>
+<li><a href="https://lucifer.ren/blog/2025/08/14/web3-defi/" title="探索 DeFi 借贷与收益率交易的无限潜力">《探索 DeFi 借贷与收益率交易的无限潜力》</a>：清算靠预言机触发，闪电贷是本文攻击手法的来源</li>
 <li><a href="https://lucifer.ren/blog/2026/05/12/web3-perpetual/" title="永续合约：无到期日的杠杆交易是如何运作的">《永续合约：无到期日的杠杆交易是如何运作的》</a>：标记价格=多交易所现货指数，就是最朴素的预言机</li>
 <li><a href="https://lucifer.ren/blog/2026/04/22/web3-defi-insurance/" title="DeFi 保险：谁来保护你的链上资产？">《DeFi 保险：谁来保护你的链上资产？》</a>：Mango 案例与”喂价偏差&gt;10%”参数化保险</li>
-<li><a href="https://lucifer.ren/blog/2025/09/14/web3-corn-rwa/" title="当 RWA 遇上幸福小区玉米">《当 RWA 遇上幸福小区玉米》</a>：RWA 场景里预言机就是那个”信使”，本文是信使的全面审讯记录</li>
-<li><a href="https://lucifer.ren/blog/2025/08/10/web3-uniswap-v4/" title="Uniswap V4：更灵活、更高效的去中心化交易所">《Uniswap V4：更灵活、更高效的去中心化交易所》</a>：表格里点名的”自定义预言机” hook，喂价策略可以按池定制</li>
-<li><a href="https://lucifer.ren/blog/2026/11/13/web3-mev-supply-chain/">《预言机的另一半：MEV 与出块拍卖》</a>：清算 MEV 的排序博弈，价格进来之后的故事</li>
+<li><a href="https://lucifer.ren/blog/2025/09/14/web3-corn-rwa/" title="当 RWA 遇上幸福小区玉米">《当 RWA 遇上幸福小区玉米》</a>：RWA 场景里预言机的用途</li>
+<li><a href="https://lucifer.ren/blog/2025/08/10/web3-uniswap-v4/" title="Uniswap V4：更灵活、更高效的去中心化交易所">《Uniswap V4：更灵活、更高效的去中心化交易所》</a>：”自定义预言机” hook，喂价策略可以按池定制</li>
+<li><a href="https://lucifer.ren/blog/2026/11/13/web3-mev-supply-chain/">《MEV 的另一半：合并后的出块拍卖》</a>：价格进来之后，交易排序怎么被利用</li>
 </ul>
 
       </div>
@@ -544,10 +541,10 @@
     <div class='new-meta-box'>
       
         
-          <div class="new-meta-item date" itemprop="dateUpdated" datetime="2026-11-17T22:53:48+08:00">
+          <div class="new-meta-item date" itemprop="dateUpdated" datetime="2026-12-15T21:56:57+08:00">
   <a class='notlink'>
     <i class="fas fa-clock" aria-hidden="true"></i>
-    <p>更新于 2026年11月17日</p>
+    <p>更新于 2026年12月15日</p>
   </a>
 </div>
 
@@ -577,9 +574,9 @@
       
         <a class="-mob-share-qq" title="QQ好友" rel="external nofollow noopener noreferrer"
           
-          href="http://connect.qq.com/widget/shareqq/index.html?url=https://lucifer.ren/blog/2026/11/03/web3-oracle/&title=预言机：DeFi 里的价格到底是从哪来的？ | lucifer的网络博客&pics=https://avatars0.githubusercontent.com/u/12479470?s=400&u=442571e44cbd0b67e3503e9551d4445c78f593f8&v=4&summary=大家好，我是 Lucifer。之前写RWA的时候，我把预言机比作”信使”：链下世界的玉米价格、黄金报价，得靠一位信使穿过链上链下那堵墙，把消息递进来。当时一笔带过，今天把这位信使请出来，当面问三个问题：你带来的消息是哪来的？可信吗？有没有人塞你红包？
-你可能觉得这是技术宅的闲磕牙。还真不是。DeFi（去中心化金融：用代码替代银行、券商、交易所这些中间商的金融服务）里几乎所有要命的时刻，背后都挂着同一个问题——“现在价格是多少”。借贷协议靠价格算抵押品价值、触发清算：抵押品就是押在当铺的那块手表——押表换钱，还不上钱表归当铺；价格跌到不够抵债时，协议会强制卖掉表收回借款，这一步叫清算。稳定币（价格锚定美元的代币，比如后文反复出现的 USDC，1 枚约兑 1 美元）靠价格守锚定；永续合约（没有到期日的杠杆合约）靠价格结算资金费率——多空双方定期互付的费用，用来把合约价格拉回现货价。价格对，天下太平；价格被污染 10 分钟，几个亿的真金白银就会换主人。2022 年 Mango Markets 一夜之间被搬走约 1.14 亿美元——攻击者没黑一行合约代码，他只是把”价格”这个数换掉了。
-这篇文章我们就把预言机从头捋一遍：链上为什么看不到外面的价格、为什么不能随便抄个现货价、Chainlink 和 Pyth 各自在忙什么、TWAP（Time-Weighted Average Price，时间加权平均价——一种”取一段时间均价”的喂价思路，下文细讲）是怎么把操纵变成烧钱大战的，最后照例用两段 Python 模拟把原理跑给你看。放心，全程初中数学。"
+          href="http://connect.qq.com/widget/shareqq/index.html?url=https://lucifer.ren/blog/2026/11/03/web3-oracle/&title=预言机：DeFi 里的价格到底是从哪来的？ | lucifer的网络博客&pics=https://avatars0.githubusercontent.com/u/12479470?s=400&u=442571e44cbd0b67e3503e9551d4445c78f593f8&v=4&summary=大家好，我是 Lucifer。之前写RWA的时候提过一句预言机：链下世界的玉米价格、黄金报价，要靠预言机送进链上。当时一笔带过，这次讲清楚三个问题：价格从哪来、可不可信、会不会有人造假。
+这事和钱直接相关。DeFi（去中心化金融：用代码替代银行、券商、交易所这些中间商的金融服务）里几乎所有要命的时刻，背后都是同一个问题：现在价格是多少。借贷协议靠价格算抵押品价值：借出去的钱要有抵押品垫着，价格跌到不够抵债时，协议会强制卖掉抵押品收回借款，这一步叫清算。稳定币（价格锚定美元的代币，比如后文反复出现的 USDC，1 枚约兑 1 美元）靠价格守锚定；永续合约（没有到期日的杠杆合约）靠价格结算资金费率，也就是多空双方定期互付、用来把合约价格拉回现货价的费用。价格被污染 10 分钟，几个亿的真金白银就会换主人：2022 年 Mango Markets 一夜之间被搬走约 1.14 亿美元，攻击者没黑一行合约代码，只是把”价格”这个数换掉了。
+这篇文章讲四件事：链上为什么读不到外面的价格、为什么不能随便抄个现货价、Chainlink 和 Pyth 各自怎么做、TWAP（Time-Weighted Average Price，时间加权平均价，取一段时间的均价）为什么难操纵，最后用两段 Python 模拟验证。"
           
           >
           
@@ -591,9 +588,9 @@
       
         <a class="-mob-share-qzone" title="QQ空间" rel="external nofollow noopener noreferrer"
           
-          href="https://sns.qzone.qq.com/cgi-bin/qzshare/cgi_qzshare_onekey?url=https://lucifer.ren/blog/2026/11/03/web3-oracle/&title=预言机：DeFi 里的价格到底是从哪来的？ | lucifer的网络博客&pics=https://avatars0.githubusercontent.com/u/12479470?s=400&u=442571e44cbd0b67e3503e9551d4445c78f593f8&v=4&summary=大家好，我是 Lucifer。之前写RWA的时候，我把预言机比作”信使”：链下世界的玉米价格、黄金报价，得靠一位信使穿过链上链下那堵墙，把消息递进来。当时一笔带过，今天把这位信使请出来，当面问三个问题：你带来的消息是哪来的？可信吗？有没有人塞你红包？
-你可能觉得这是技术宅的闲磕牙。还真不是。DeFi（去中心化金融：用代码替代银行、券商、交易所这些中间商的金融服务）里几乎所有要命的时刻，背后都挂着同一个问题——“现在价格是多少”。借贷协议靠价格算抵押品价值、触发清算：抵押品就是押在当铺的那块手表——押表换钱，还不上钱表归当铺；价格跌到不够抵债时，协议会强制卖掉表收回借款，这一步叫清算。稳定币（价格锚定美元的代币，比如后文反复出现的 USDC，1 枚约兑 1 美元）靠价格守锚定；永续合约（没有到期日的杠杆合约）靠价格结算资金费率——多空双方定期互付的费用，用来把合约价格拉回现货价。价格对，天下太平；价格被污染 10 分钟，几个亿的真金白银就会换主人。2022 年 Mango Markets 一夜之间被搬走约 1.14 亿美元——攻击者没黑一行合约代码，他只是把”价格”这个数换掉了。
-这篇文章我们就把预言机从头捋一遍：链上为什么看不到外面的价格、为什么不能随便抄个现货价、Chainlink 和 Pyth 各自在忙什么、TWAP（Time-Weighted Average Price，时间加权平均价——一种”取一段时间均价”的喂价思路，下文细讲）是怎么把操纵变成烧钱大战的，最后照例用两段 Python 模拟把原理跑给你看。放心，全程初中数学。"
+          href="https://sns.qzone.qq.com/cgi-bin/qzshare/cgi_qzshare_onekey?url=https://lucifer.ren/blog/2026/11/03/web3-oracle/&title=预言机：DeFi 里的价格到底是从哪来的？ | lucifer的网络博客&pics=https://avatars0.githubusercontent.com/u/12479470?s=400&u=442571e44cbd0b67e3503e9551d4445c78f593f8&v=4&summary=大家好，我是 Lucifer。之前写RWA的时候提过一句预言机：链下世界的玉米价格、黄金报价，要靠预言机送进链上。当时一笔带过，这次讲清楚三个问题：价格从哪来、可不可信、会不会有人造假。
+这事和钱直接相关。DeFi（去中心化金融：用代码替代银行、券商、交易所这些中间商的金融服务）里几乎所有要命的时刻，背后都是同一个问题：现在价格是多少。借贷协议靠价格算抵押品价值：借出去的钱要有抵押品垫着，价格跌到不够抵债时，协议会强制卖掉抵押品收回借款，这一步叫清算。稳定币（价格锚定美元的代币，比如后文反复出现的 USDC，1 枚约兑 1 美元）靠价格守锚定；永续合约（没有到期日的杠杆合约）靠价格结算资金费率，也就是多空双方定期互付、用来把合约价格拉回现货价的费用。价格被污染 10 分钟，几个亿的真金白银就会换主人：2022 年 Mango Markets 一夜之间被搬走约 1.14 亿美元，攻击者没黑一行合约代码，只是把”价格”这个数换掉了。
+这篇文章讲四件事：链上为什么读不到外面的价格、为什么不能随便抄个现货价、Chainlink 和 Pyth 各自怎么做、TWAP（Time-Weighted Average Price，时间加权平均价，取一段时间的均价）为什么难操纵，最后用两段 Python 模拟验证。"
           
           >
           
@@ -605,9 +602,9 @@
       
         <a class="-mob-share-weibo" title="微博" rel="external nofollow noopener noreferrer"
           
-          href="http://service.weibo.com/share/share.php?url=https://lucifer.ren/blog/2026/11/03/web3-oracle/&title=预言机：DeFi 里的价格到底是从哪来的？ | lucifer的网络博客&pics=https://avatars0.githubusercontent.com/u/12479470?s=400&u=442571e44cbd0b67e3503e9551d4445c78f593f8&v=4&summary=大家好，我是 Lucifer。之前写RWA的时候，我把预言机比作”信使”：链下世界的玉米价格、黄金报价，得靠一位信使穿过链上链下那堵墙，把消息递进来。当时一笔带过，今天把这位信使请出来，当面问三个问题：你带来的消息是哪来的？可信吗？有没有人塞你红包？
-你可能觉得这是技术宅的闲磕牙。还真不是。DeFi（去中心化金融：用代码替代银行、券商、交易所这些中间商的金融服务）里几乎所有要命的时刻，背后都挂着同一个问题——“现在价格是多少”。借贷协议靠价格算抵押品价值、触发清算：抵押品就是押在当铺的那块手表——押表换钱，还不上钱表归当铺；价格跌到不够抵债时，协议会强制卖掉表收回借款，这一步叫清算。稳定币（价格锚定美元的代币，比如后文反复出现的 USDC，1 枚约兑 1 美元）靠价格守锚定；永续合约（没有到期日的杠杆合约）靠价格结算资金费率——多空双方定期互付的费用，用来把合约价格拉回现货价。价格对，天下太平；价格被污染 10 分钟，几个亿的真金白银就会换主人。2022 年 Mango Markets 一夜之间被搬走约 1.14 亿美元——攻击者没黑一行合约代码，他只是把”价格”这个数换掉了。
-这篇文章我们就把预言机从头捋一遍：链上为什么看不到外面的价格、为什么不能随便抄个现货价、Chainlink 和 Pyth 各自在忙什么、TWAP（Time-Weighted Average Price，时间加权平均价——一种”取一段时间均价”的喂价思路，下文细讲）是怎么把操纵变成烧钱大战的，最后照例用两段 Python 模拟把原理跑给你看。放心，全程初中数学。"
+          href="http://service.weibo.com/share/share.php?url=https://lucifer.ren/blog/2026/11/03/web3-oracle/&title=预言机：DeFi 里的价格到底是从哪来的？ | lucifer的网络博客&pics=https://avatars0.githubusercontent.com/u/12479470?s=400&u=442571e44cbd0b67e3503e9551d4445c78f593f8&v=4&summary=大家好，我是 Lucifer。之前写RWA的时候提过一句预言机：链下世界的玉米价格、黄金报价，要靠预言机送进链上。当时一笔带过，这次讲清楚三个问题：价格从哪来、可不可信、会不会有人造假。
+这事和钱直接相关。DeFi（去中心化金融：用代码替代银行、券商、交易所这些中间商的金融服务）里几乎所有要命的时刻，背后都是同一个问题：现在价格是多少。借贷协议靠价格算抵押品价值：借出去的钱要有抵押品垫着，价格跌到不够抵债时，协议会强制卖掉抵押品收回借款，这一步叫清算。稳定币（价格锚定美元的代币，比如后文反复出现的 USDC，1 枚约兑 1 美元）靠价格守锚定；永续合约（没有到期日的杠杆合约）靠价格结算资金费率，也就是多空双方定期互付、用来把合约价格拉回现货价的费用。价格被污染 10 分钟，几个亿的真金白银就会换主人：2022 年 Mango Markets 一夜之间被搬走约 1.14 亿美元，攻击者没黑一行合约代码，只是把”价格”这个数换掉了。
+这篇文章讲四件事：链上为什么读不到外面的价格、为什么不能随便抄个现货价、Chainlink 和 Pyth 各自怎么做、TWAP（Time-Weighted Average Price，时间加权平均价，取一段时间的均价）为什么难操纵，最后用两段 Python 模拟验证。"
           
           >
           
@@ -847,7 +844,7 @@
 </header>
 
     <div class='content pure'>
-      <ol class="toc"><li class="toc-item toc-level-2"><a class="toc-link" href="#链上是一间没有窗户的会议室"><span class="toc-text">链上是一间没有窗户的会议室</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#最偷懒的方案：直接抄-DEX-现货价"><span class="toc-text">最偷懒的方案：直接抄 DEX 现货价</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#更偷懒的方案：项目方自己喊价"><span class="toc-text">更偷懒的方案：项目方自己喊价</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#Chainlink：请一群互相不认识的报价员"><span class="toc-text">Chainlink：请一群互相不认识的报价员</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#Pyth：从”订报纸”改成”到店自取”"><span class="toc-text">Pyth：从”订报纸”改成”到店自取”</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#TWAP：一台骗不动的体重秤"><span class="toc-text">TWAP：一台骗不动的体重秤</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#案发现场：一个年轻人搬走-1-14-亿美元"><span class="toc-text">案发现场：一个年轻人搬走 1.14 亿美元</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#把-Mango-案算成一笔账"><span class="toc-text">把 Mango 案算成一笔账</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#防御清单"><span class="toc-text">防御清单</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#代码模拟"><span class="toc-text">代码模拟</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#模拟一：10-个报价员里混进一个叛徒"><span class="toc-text">模拟一：10 个报价员里混进一个叛徒</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#模拟二：闪电贷拉盘，TWAP-装睡"><span class="toc-text">模拟二：闪电贷拉盘，TWAP 装睡</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#总结"><span class="toc-text">总结</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#相关阅读"><span class="toc-text">相关阅读</span></a></li></ol>
+      <ol class="toc"><li class="toc-item toc-level-2"><a class="toc-link" href="#链上为什么读不到价格"><span class="toc-text">链上为什么读不到价格</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#方案一：直接用-DEX-现货价"><span class="toc-text">方案一：直接用 DEX 现货价</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#方案二：项目方自己喂价"><span class="toc-text">方案二：项目方自己喂价</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#Chainlink：多家独立节点报价，取中位数"><span class="toc-text">Chainlink：多家独立节点报价，取中位数</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#Pyth：按需拉取价格"><span class="toc-text">Pyth：按需拉取价格</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#TWAP：取一段时间的均价"><span class="toc-text">TWAP：取一段时间的均价</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#案例：Mango-Markets-被搬走-1-14-亿美元"><span class="toc-text">案例：Mango Markets 被搬走 1.14 亿美元</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#把-Mango-案算成一笔账"><span class="toc-text">把 Mango 案算成一笔账</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#防御清单"><span class="toc-text">防御清单</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#代码模拟"><span class="toc-text">代码模拟</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#模拟一：10-个节点里-1-个报假价"><span class="toc-text">模拟一：10 个节点里 1 个报假价</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#模拟二：闪电贷拉盘下的-TWAP"><span class="toc-text">模拟二：闪电贷拉盘下的 TWAP</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#总结"><span class="toc-text">总结</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#相关阅读"><span class="toc-text">相关阅读</span></a></li></ol>
     </div>
   </section>
 
