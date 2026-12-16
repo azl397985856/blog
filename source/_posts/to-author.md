@@ -54,11 +54,11 @@ TODO
 
 ## 样张
 
-- [一文搞懂《链表反转》](https://lucifer.ren/blog/2019/09/22/reverseList/)
+- [一文搞懂《链表反转》](https://lucifer.ren/blog/2020/01/20/reverseList/)
 
-- [文科生都能看懂的循环移位算法](https://lucifer.ren/blog/2019/09/21/rotate-list/)
+- [文科生都能看懂的循环移位算法](https://lucifer.ren/blog/2020/02/20/rotate-list/)
 
-- [一文看懂《最大子序列和问题》](https://lucifer.ren/blog/2019/09/20/LSS/)
+- [一文看懂《最大子序列和问题》](https://lucifer.ren/blog/2020/06/20/LSS/)
 
 ## 如何参与
 

@@ -3,7 +3,7 @@ title: 从零实现区块链 - 侧链与L2
 tags: [区块链, web3, 侧链, L2]
 categories:
   - [区块链]
-date: 2025-02-29
+date: 2025-03-01
 ---
 
 

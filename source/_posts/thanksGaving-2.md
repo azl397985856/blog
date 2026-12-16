@@ -75,7 +75,7 @@ categories:
 
 ![](https://p.ipic.vip/c48l83.jpg)
 
-总体上来说效果还是不错的，之后的文章会在博客首发，各个平台也会陆续更新，感兴趣的可以来个 RSS 订阅，订阅方式已经在[《每日一荐 - 九月刊》](https://lucifer.ren/blog/2019/09/30/daily-featured-2019-09/)里面介绍了。
+总体上来说效果还是不错的，之后的文章会在博客首发，各个平台也会陆续更新，感兴趣的可以来个 RSS 订阅，订阅方式已经在[《每日一荐 - 九月刊》](https://lucifer.ren/blog/2019/09/05/daily-featured-2019-09/)里面介绍了。
 
 ## GithubDaily 的 推荐
 

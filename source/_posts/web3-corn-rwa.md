@@ -19,7 +19,7 @@ date: 2025-09-14
 - **数据源**：现实世界的玉米价格，从小区摊贩或市场 API 获取。
 - **预言机（Oracle）**：如 Chainlink 或 Pyth，用于将 off-chain 数据安全推送到区块链，避免操纵。
 - **智能合约**：基于 ERC-20 或类似标准，定义代币逻辑，包括价格挂钩机制。
-- **区块链网络**：如 Ethereum 或其 Layer2（如 Arbitrum；L2 为什么便宜、Rollup 是什么，见[《从零实现区块链 - 侧链与L2》](https://lucifer.ren/blog/2025/02/29/web3-l2-from-zero/ "从零实现区块链 - 侧链与L2")），用于部署和交易。
+- **区块链网络**：如 Ethereum 或其 Layer2（如 Arbitrum；L2 为什么便宜、Rollup 是什么，见[《从零实现区块链 - 侧链与L2》](https://lucifer.ren/blog/2025/03/01/web3-l2-from-zero/ "从零实现区块链 - 侧链与L2")），用于部署和交易。
 - **钱包和工具**：如 MetaMask、Remix IDE 或 Hardhat，用于开发和交互。
 - **可选的 DeFi 组件**：如流动性池（Uniswap），让代币可交易。
 

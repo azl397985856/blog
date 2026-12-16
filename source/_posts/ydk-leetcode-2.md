@@ -5,7 +5,7 @@ categories: [刷题技巧]
 date: 2021-08-17
 ---
 
-上一篇 [你不知道的 LeetCode 技巧（第一篇）](https://lucifer.ren/blog/2022/08/06/ydk-leetcode/) 讲述了三个 JS 刷题的小技巧。今天来分享几个 leetcode 通用小技巧，不管你是用什么语言刷题都可以使用。
+上一篇 [你不知道的 LeetCode 技巧（第一篇）](https://lucifer.ren/blog/2021/08/06/ydk-leetcode/) 讲述了三个 JS 刷题的小技巧。今天来分享几个 leetcode 通用小技巧，不管你是用什么语言刷题都可以使用。
 
 <!-- more -->
 

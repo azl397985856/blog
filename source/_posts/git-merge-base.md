@@ -6,7 +6,7 @@ date: 2022-04-06
 
 大家好，我是 lucifer。今天给大家分享 Git 中的算法。
 
-这是本系列的第二篇 - 《Git 中的最近公共祖先》，第一篇在 [这里](https://lucifer.ren/blog/2021/02/11/git-bisect-bug/)
+这是本系列的第二篇 - 《Git 中的最近公共祖先》，第一篇在 [这里](https://lucifer.ren/blog/2022/02/11/git-bisect-bug/)
 
 <!-- more -->
 

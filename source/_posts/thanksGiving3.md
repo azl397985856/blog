@@ -34,7 +34,7 @@ Start 曲线上来看，有一点放缓。但是整体仍然是明显的上升�
 
 ## 新书即将上线
 
-新书详情戳这里：[《或许是一本可以彻底改变你刷 LeetCode 效率的题解书》](https://lucifer.ren/blog/2020/04/07/leetcode-book.intro/)，目前正在申请书号。
+新书详情戳这里：[《或许是一本可以彻底改变你刷 LeetCode 效率的题解书》](https://lucifer.ren/blog/2021/11/20/leetcode-book.intro/)，目前正在申请书号。
 
 ![](https://p.ipic.vip/qxgzyb.jpg)
 

@@ -63,7 +63,7 @@ categories:
 
 ## 冲鸭
 
-课程大纲可以[点这里查看](https://lucifer.ren/blog/2020/05/23/91-algo/)
+课程大纲可以[点这里查看](https://lucifer.ren/blog/2020/03/23/91-algo/)
 
 收费标准：
 

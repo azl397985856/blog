@@ -1082,7 +1082,7 @@ if __name__ == '__main__':
 
 1. [《Web3 的入口 - 区块链钱包》](https://lucifer.ren/blog/2025/02/16/web3-wallet/ "Web3 的入口 - 区块链钱包")：私钥、助记词、Dapp 与钱包的交互
 2. [《更加安全的区块链钱包：MPC 钱包》](https://lucifer.ren/blog/2025/03/05/web3-mpc/ "更加安全的区块链钱包：MPC 钱包")：多签、秘密共享、冷热钱包
-3. [《从零实现区块链 - 侧链与L2》](https://lucifer.ren/blog/2025/02/29/web3-l2-from-zero/ "从零实现区块链 - 侧链与L2")：扩容、Rollup、跨链桥
+3. [《从零实现区块链 - 侧链与L2》](https://lucifer.ren/blog/2025/03/01/web3-l2-from-zero/ "从零实现区块链 - 侧链与L2")：扩容、Rollup、跨链桥
 4. [《Web3 中的授权与撤销授权》](https://lucifer.ren/blog/2025/04/02/web3-approve/ "Web3 中的授权与撤销授权")：approve、Permit、EIP-7702
 5. [《Web3 金融的基石 - Swap 和 Staking》](https://lucifer.ren/blog/2025/03/28/web3-swap-staking/ "Web3 金融的基石 - Swap 和 Staking")：AMM、滑点、质押
 6. [《探索 DeFi 借贷与收益率交易的无限潜力》](https://lucifer.ren/blog/2025/08/14/web3-defi/ "探索 DeFi 借贷与收益率交易的无限潜力")：AAVE、清算、Pendle

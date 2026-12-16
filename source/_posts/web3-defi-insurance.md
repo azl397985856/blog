@@ -448,7 +448,7 @@ DeFi 保险是一个"知道重要但用的人不多"的赛道。核心矛盾在�
 
 - [《稳定币机制全解：从 USDT 到 UST 崩盘的启示》](https://lucifer.ren/blog/2026/05/02/web3-stablecoin/ "稳定币机制全解：从 USDT 到 UST 崩盘的启示")：脱锚风险的完整机理
 - [《我是一个区块链黑客（第一篇）》](https://lucifer.ren/blog/2025/03/01/web3-hacker-1/ "我是一个区块链黑客（第一篇）")：重入攻击的代码级拆解
-- [《从零实现区块链 - 侧链与L2》](https://lucifer.ren/blog/2025/02/29/web3-l2-from-zero/ "从零实现区块链 - 侧链与L2")：跨链桥（Ronin 类事件的主角）的工作原理
+- [《从零实现区块链 - 侧链与L2》](https://lucifer.ren/blog/2025/03/01/web3-l2-from-zero/ "从零实现区块链 - 侧链与L2")：跨链桥（Ronin 类事件的主角）的工作原理
 - [《加密交易的风险管理》](https://lucifer.ren/blog/2026/05/22/web3-risk-management/ "加密交易的风险管理")：仓位层面的风险控制
 - [《DAO：没有老板的公司，以及它怎么被一秒钟搬空》](https://lucifer.ren/blog/2026/11/12/web3-dao/ "DAO：没有老板的公司，以及它怎么被一秒钟搬空")：风险表里"治理攻击 Beanstalk $182M"的完整复盘
 - [《合约安全审计入门：读不懂 Solidity，也能看懂审计报告》](https://lucifer.ren/blog/2026/11/10/web3-security-audit/ "合约安全审计入门：读不懂 Solidity，也能看懂审计报告")："审计次数"这个风险评分项背后的事
