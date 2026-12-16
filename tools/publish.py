@@ -38,8 +38,14 @@ FRONTMATTER = re.compile(r'^(---|title|date|updated|tags|categories|permalink|ph
 
 
 def sh(cmd, timeout=1800):
-    """跑一条命令，返回 (返回码, 标准输出+标准错误)。"""
-    r = subprocess.run(cmd, cwd=ROOT, capture_output=True, text=True, errors='replace', timeout=timeout)
+    """跑一条命令，返回 (返回码, 标准输出+标准错误)。
+
+    超时按失败处理（返回 124），不抛异常：线上偶尔一个页面卡住，不该让脚本在推送成功后崩掉。
+    """
+    try:
+        r = subprocess.run(cmd, cwd=ROOT, capture_output=True, text=True, errors='replace', timeout=timeout)
+    except subprocess.TimeoutExpired:
+        return 124, ''
     return r.returncode, r.stdout + r.stderr
 
 
@@ -119,16 +125,24 @@ def added_lines(file, t0):
     return lines
 
 
+IMG = re.compile(r'!\[[^\]]*\]\([^)]*\)')       # 图片：alt 和地址都不显示在页面上
+DEST = re.compile(r'\]\([^)]*\)')                # 链接的 (地址 "title")：不显示在页面上
+LIST = re.compile(r'^\s*(?:[-*+]|\d+[.)])\s+')   # 列表符号和编号由渲染器生成
+
+
 def fragments(lines, limit=12):
     """从新写的行里挑出渲染后应当原样出现在页面上的文字片段。
 
     按行内联标记（粗体、链接、表格竖线等）切开，每行取最长的一段纯文字。
     含 & \\ { < 的段落渲染后会变形，不取。
+    链接地址、title、图片 alt、列表编号在页面上不可见，先去掉再取；
+    否则只改了链接的文章会被误判成没更新。
     """
     best = []
     for ln in lines:
         if not ln.strip() or FRONTMATTER.match(ln):
             continue
+        ln = LIST.sub('', IMG.sub('', DEST.sub(']', ln)))
         segs = [s for s in re.split(r'[*`\[\]()#|>]+', ln) if not re.search(r'[&\\{<]', s)]
         segs = [squash(s) for s in segs]
         segs = [s for s in segs if len(s) >= 6]

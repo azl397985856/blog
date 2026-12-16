@@ -18,7 +18,8 @@ cd "$(dirname "$0")"
 bash tools/patch_hexo_node24.sh
 
 echo "=== generate (增量) ==="
-npx hexo generate 2>&1 | grep -E "ERROR|FATAL" && {
+# nice: 降低构建进程的调度优先级，发布时界面不被卡住 (2026-12-16)
+nice -n 19 npx hexo generate 2>&1 | grep -E "ERROR|FATAL" && {
   echo "!! generate 有 ERROR, 中止 (先解决错误或手动回退)"
   exit 1
 } || true
@@ -71,5 +72,5 @@ if [ -f tools/publish.py ]; then
 fi
 
 echo "=== deploy ==="
-npx hexo deploy 2>&1 | tail -1
+nice -n 19 npx hexo deploy 2>&1 | tail -1
 echo "✅ 完成。线上传播延迟 2-3 分钟 (GitHub Pages), lucifer CDN max-age 600s。"
