@@ -80,11 +80,10 @@ def fig_holders_concentration():
         ax.tick_params(axis="x", length=0)
         ax.spines["bottom"].set_visible(False)
 
-    fig.suptitle("持仓集中度对比：同一个盘，两种命运（模拟数据，Top10 前十地址持仓占比）",
+    fig.suptitle("持仓集中度对比（模拟数据：Top10 地址持仓占比）",
                  fontsize=17, color=INK, fontweight="bold", y=1.02)
     fig.text(0.5, -0.045,
-             "HHI 口径：< 500 健康 / 500~1000 警惕 / > 1000 危险 —— "
-             "就像一个小区大部分房源握在一个人手里，他哪天抛售，房价当场给你看",
+             "HHI 口径：< 500 健康 / 500~1000 警惕 / > 1000 危险（HHI：各地址持仓份额的平方和）",
              ha="center", fontsize=12, color=SUB)
 
     save(fig, "rug-holders-concentration.png")
@@ -94,8 +93,8 @@ def fig_holders_concentration():
 def fig_sell_tax():
     """卖出税模拟：买入 1000 USDT，三种场景到手多少（数据来自文中模拟）"""
     scenarios = [
-        ("场景一：卖出税 5%（温和税）", 950.00, 50.00, "慢性毒药", GREEN),
-        ("场景二：卖出税 95%（明抢）", 50.00, 950.00, "当场处决", RED),
+        ("场景一：卖出税 5%（温和税）", 950.00, 50.00, "看着不多", GREEN),
+        ("场景二：卖出税 95%（明抢）", 50.00, 950.00, "等于归零", RED),
         ("场景三：双边各 5%，往返 5 次\n共过 10 次闸", 598.74, 401.26, "磨掉 40.1%", "#c13a34"),
     ]
 
@@ -157,8 +156,7 @@ def fig_sell_tax():
                     va="bottom", fontsize=11.5, color="#a02d27", zorder=5)
 
     fig.text(0.5, -0.05,
-             "买入时店员满脸堆笑，卖出时老板直接抢 —— 税是按过闸次数复利收的，"
-             "不是按你持有的时间",
+             "税按交易次数收：双边各 5%，往返 5 次就磨掉 40%",
              ha="center", fontsize=12.5, color=RED, fontweight="bold")
 
     save(fig, "rug-sell-tax.png")
@@ -168,16 +166,16 @@ def fig_sell_tax():
 def fig_checklist():
     """五项买前检查清单卡片（纯排版图）"""
     items = [
-        ("1", "流动性安全", "押金押在中介手里，才退不回去",
-         "LP 锁仓或烧毁了吗？没锁没烧 = 跑路按钮还没按", GREEN),
-        ("2", "合约权限", "房东偷偷配了你的门钥匙",
-         "源码搜 onlyOwner / mint / blacklist / setTax；未开源直接红旗", RED),
-        ("3", "卖出模拟", "买房前先试着转手一次",
-         "检测器扫一遍，小号真买真卖：买得起不算数，卖得掉才算数", BLUE),
-        ("4", "持仓分布", "一个小区大部分房源握在一个人手里",
-         "Top10 > 70% 告别；头号地址 > 20% 把刀递给对方；排除池子地址再看", "#c13a34"),
-        ("5", "团队背景", "相亲对象连身份证都不敢给你看",
-         "GitHub / 域名“工龄”、审计出报告方与 scope、热度 ≠ 安全", "#8a93a0"),
+        ("1", "流动性", "LP token 锁仓或烧毁了吗？池子有多深？",
+         "没锁没烧：项目方随时能撤池", GREEN),
+        ("2", "合约权限", "源码搜 onlyOwner / mint / blacklist / setTax",
+         "没开源：直接别碰", RED),
+        ("3", "卖出模拟", "先用检测工具扫，再用小钱包真买真卖",
+         "买得起不算数，卖得掉才算数", BLUE),
+        ("4", "持仓分布", "Top10 占比、头号地址持仓，排除池子地址",
+         "Top10 > 70% 别碰；头号地址 > 20% 当心", "#c13a34"),
+        ("5", "团队背景", "GitHub / 推特 / 域名的注册时间，审计报告的出处",
+         "都是刚注册的；审计报告查无出处", "#8a93a0"),
     ]
 
     fig, ax = plt.subplots(figsize=(11.4, 7.8))
@@ -190,11 +188,11 @@ def fig_checklist():
 
     ax.text(5.7, 7.25, "上新币之前，先做这五项检查", ha="center",
             fontsize=20, color=INK, fontweight="bold")
-    ax.text(5.7, 6.78, "五分钟用户侧体检 · 过滤 80% 明晃晃的坑 · DYOR",
+    ax.text(5.7, 6.78, "买之前花五分钟 · 查的都是合约和链上数据",
             ha="center", fontsize=12.5, color=SUB)
 
     y0, ch, gap = 5.62, 1.02, 0.16
-    for i, (num, title, metaphor, tip, color) in enumerate(items):
+    for i, (num, title, what, danger, color) in enumerate(items):
         y = y0 - i * (ch + gap)
         ax.add_patch(FancyBboxPatch((0.6, y), 10.2, ch,
                                     boxstyle="round,pad=0.06",
@@ -207,13 +205,12 @@ def fig_checklist():
         ax.text(1.95, y + ch - 0.33, f"检查{num} · {title}", ha="left",
                 va="center", fontsize=14.5, color=color,
                 fontweight="bold", zorder=5)
-        ax.text(4.75, y + ch - 0.33, f"＝ {metaphor}", ha="left",
-                va="center", fontsize=12.5, color=INK, zorder=5)
-        ax.text(1.95, y + 0.33, tip, ha="left", va="center",
-                fontsize=11.5, color=SUB, zorder=5)
+        ax.text(4.75, y + ch - 0.33, what, ha="left",
+                va="center", fontsize=12, color=INK, zorder=5)
+        ax.text(1.95, y + 0.33, f"危险信号：{danger}", ha="left", va="center",
+                fontsize=11.5, color="#a02d27", zorder=5)
 
-    ax.text(5.7, 0.42, "清单一再升级，骗局也在升级：锁仓可作假、审计可伪造、"
-                       "卖出模拟可设白名单 —— 清单降低风险，不消除风险",
+    ax.text(5.7, 0.42, "清单降低风险，不消除风险：锁仓可作假、审计可伪造、卖出模拟可设白名单",
             ha="center", fontsize=11.5, color=RED)
 
     save(fig, "rug-checklist.png")

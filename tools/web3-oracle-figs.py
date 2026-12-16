@@ -61,7 +61,7 @@ def fig_median_vs_mean():
         else:
             ax.scatter([i], [q], s=95, color=BLUE, zorder=4)
 
-    ax.annotate("6 号节点叛变：报价 8000\n（真实价的 4 倍）",
+    ax.annotate("6 号节点报假价：8000\n（真实价的 4 倍）",
                 xy=(6.15, 8000), xytext=(2.6, 6900),
                 fontsize=13, color=RED,
                 arrowprops=dict(arrowstyle="->", color=RED, lw=1.5))
@@ -72,7 +72,7 @@ def fig_median_vs_mean():
     ax.set_xlabel("节点编号", fontsize=13)
     ax.set_ylabel("节点报价（USDC）", fontsize=13)
     ax.tick_params(labelsize=12)
-    ax.set_title("10 个报价员里混进 1 个叛徒：平均数被拖飞，中位数几乎无感",
+    ax.set_title("10 个节点里 1 个报假价：平均数被拖偏，中位数几乎不变",
                  fontsize=15.5, color=INK, pad=12)
     ax.grid(axis="y", color="#eef1f5", lw=0.8)
     ax.set_axisbelow(True)
@@ -117,7 +117,7 @@ def fig_spot_vs_twap():
     ax.set_xlabel("时间（分钟）", fontsize=13)
     ax.set_ylabel("价格（USDC/ETH）", fontsize=13)
     ax.tick_params(labelsize=12)
-    ax.set_title("全景：闪电贷拉盘，现货价原地起飞",
+    ax.set_title("闪电贷拉盘：现货价瞬间被拉高",
                  fontsize=15, color=INK, pad=12)
     ax.legend(fontsize=11.5, loc="upper left", frameon=False)
     ax.grid(axis="y", color="#eef1f5", lw=0.8)
@@ -131,7 +131,7 @@ def fig_spot_vs_twap():
     ax2.axhline(2000, color=INK, ls=":", lw=1.4, zorder=2)
     ax2.text(0.3, 2004, "正常价 2000", fontsize=12.5, color=INK)
     ax2.plot(xs_min, twap, color=GREEN, lw=2.8, zorder=4)
-    ax2.annotate("TWAP 才爬到 2026.49\n尖刺摊进 30 分钟，几乎没水花",
+    ax2.annotate("TWAP 只到 2026.49\n尖刺摊进 30 分钟，几乎没变",
                  xy=(29.9, twap[-1]), xytext=(10.5, 2018),
                  fontsize=13, color=GREEN,
                  arrowprops=dict(arrowstyle="->", color=GREEN, lw=1.5))
@@ -140,7 +140,7 @@ def fig_spot_vs_twap():
     ax2.set_xlabel("时间（分钟）", fontsize=13)
     ax2.set_ylabel("价格（USDC/ETH）", fontsize=13)
     ax2.tick_params(labelsize=12)
-    ax2.set_title("放大底部：TWAP 几乎装睡",
+    ax2.set_title("放大底部：TWAP 几乎不动",
                   fontsize=15, color=INK, pad=12)
     ax2.grid(axis="y", color="#eef1f5", lw=0.8)
     ax2.set_axisbelow(True)
@@ -163,7 +163,7 @@ def fig_position():
     ax.add_patch(FancyBboxPatch((0.25, 1.15), 2.9, 4.35,
                                 boxstyle="round,pad=0.1", fc=PANEL_BG,
                                 ec=BLUE, lw=1.6))
-    ax.text(1.7, 5.0, "链下世界\n（价格的老家）", ha="center", va="center",
+    ax.text(1.7, 5.0, "链下世界\n（交易所、行情提供方）", ha="center", va="center",
             fontsize=15, color=BLUE, fontweight="bold")
     for j, t in enumerate(["各大交易所报价", "做市商一手行情", "行情聚合商",
                            "现实事件（天气、利率…）"]):
@@ -174,7 +174,7 @@ def fig_position():
     ax.add_patch(FancyBboxPatch((6.85, 1.15), 2.9, 4.35,
                                 boxstyle="round,pad=0.1", fc=PANEL_BG,
                                 ec=INK, lw=1.6))
-    ax.text(8.3, 5.0, "区块链\n（没有窗户的会议室）", ha="center", va="center",
+    ax.text(8.3, 5.0, "区块链\n（合约读不到链外数据）", ha="center", va="center",
             fontsize=15, color=INK, fontweight="bold")
     for j, t in enumerate(["借贷协议", "稳定币", "永续合约"]):
         ax.add_patch(FancyBboxPatch((7.55, 3.95 - j * 0.7), 1.5, 0.52,
@@ -192,13 +192,13 @@ def fig_position():
                                 ec="none", alpha=0.92))
     ax.add_patch(Rectangle((5.42, 3.6), 0.46, 0.32, fc="white", ec=INK, lw=1.3))
     ax.plot([5.42, 5.65, 5.88], [3.92, 3.76, 3.92], color=INK, lw=1.0)
-    ax.text(5.0, 2.35, "预言机（信使）", ha="center", va="center",
+    ax.text(5.0, 2.35, "预言机", ha="center", va="center",
             fontsize=15, color=INK, fontweight="bold")
 
     # 信使脚下的“门缝”：纸条 = 一笔交易
     ax.annotate("", xy=(5.75, 1.15), xytext=(4.25, 1.15),
                 arrowprops=dict(arrowstyle="-", color=GUIDE, lw=1.2, ls="--"))
-    ax.text(5.0, 0.78, "纸条从门缝递进来 = 价格写成一笔交易上链",
+    ax.text(5.0, 0.78, "价格写成一笔交易，才能上链",
             ha="center", va="center", fontsize=12.5, color=SUB)
 
     # 两支箭头（标签分置箭头上、下方，避开信使）
@@ -210,10 +210,10 @@ def fig_position():
     ax.add_patch(FancyArrowPatch((5.55, 3.55), (6.75, 3.55),
                                  arrowstyle="-|>", mutation_scale=22,
                                  color=RED, lw=2.2))
-    ax.text(6.28, 3.1, "递纸条：写上链", ha="center", va="center",
+    ax.text(6.28, 3.1, "写入链上", ha="center", va="center",
             fontsize=12.5, color=RED)
 
-    ax.text(5.0, 0.18, "信使只负责递消息——消息是真是假、有没有人塞红包，才是这门生意的全部",
+    ax.text(5.0, 0.18, "预言机只负责把价格送进来；价格是真是假，是这篇文章要讲的",
             ha="center", va="center", fontsize=13, color=INK)
 
     save(fig, "oracle-position.png")

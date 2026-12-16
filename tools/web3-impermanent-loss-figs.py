@@ -116,7 +116,7 @@ def fig_hodl_compare():
                            linestyle="--", zorder=3))
     ax.text(2, 9130, "8,485.28 USDT", ha="center", fontsize=15,
             color=RED, fontweight="bold", zorder=4)
-    ax.annotate("差额 -514.72\n= 这次的\u201c过路费\u201d", xy=(2.05, 9450),
+    ax.annotate("差额 -514.72\n= 无常损失", xy=(2.05, 9450),
                 xytext=(1.9, 10300), fontsize=13, color=INK,
                 fontweight="bold", ha="center",
                 arrowprops=dict(arrowstyle="-|>", color=INK, lw=1.6))
@@ -133,7 +133,7 @@ def fig_hodl_compare():
     ax.set_axisbelow(True)
     ax.tick_params(axis="x", length=0)
 
-    ax.set_title("ETH 价格翻倍（3000 → 6000）后的散伙清点：都赚了，但 LP 比 HODL 少一截",
+    ax.set_title("ETH 价格翻倍（3000 → 6000）后：都涨了，但 LP 比 HODL 少 514.72 USDT",
                  fontsize=15, color=INK, fontweight="bold", pad=16)
     ax.text(0.5, -0.26,
             "LP 并没有亏绝对金额（6000 → 8485.28，涨 41.4%），亏的是相对 HODL 的机会成本",
@@ -170,10 +170,10 @@ def fig_fee_breakeven():
     ax.set_axisbelow(True)
     ax.tick_params(axis="x", length=0)
 
-    ax.set_title("流水填房租：换手率翻几倍，填坑时间缩几倍",
+    ax.set_title("换手率越高，填平无常损失越快",
                  fontsize=15, color=INK, fontweight="bold", pad=16)
     ax.text(0.5, -0.28,
-            "冷清池子要等一个多月，而行情可能一周就走完了——热门池子 2 天填平，这才叫手续费追上波动",
+            "换手率 0.5 倍的池子要等一个多月，行情可能一周就走完；10 倍的池子 2 天填平",
             transform=ax.transAxes, ha="center", fontsize=12, color=SUB)
 
     save(fig, "il-fee-breakeven.png")

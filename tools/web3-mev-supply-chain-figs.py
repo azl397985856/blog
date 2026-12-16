@@ -66,7 +66,7 @@ def fig_pow_vs_pos():
 
     # ---- 左：PoW 算力赛跑 ----
     ax = axes[0]
-    ax.text(5, 9.4, "PoW：算力赛跑", ha="center", fontsize=18,
+    ax.text(5, 9.4, "PoW：比算力", ha="center", fontsize=18,
             color=INK, fontweight="bold")
     # 区块奖品
     ax.add_patch(FancyBboxPatch((3.4, 6.6), 3.2, 1.7,
@@ -84,18 +84,18 @@ def fig_pow_vs_pos():
         ax.text(x, 2.05, "堆算力", ha="center", fontsize=9.5, color=RED)
         arrow(ax, x + (0.0 if x == 5 else (0.35 if x < 5 else -0.35)) * 0, 3.75,
               5.0 + (x - 5.0) * 0.28, 6.45, RED, lw=1.6, ms=13)
-    ax.text(5.0, 0.75, "矿工既打包交易又排顺序 —— 想夹你就顺手夹你",
+    ax.text(5.0, 0.75, "矿工既打包交易又排顺序，想夹你就顺手夹你",
             ha="center", fontsize=11.5, color=RED, fontweight="bold")
 
     # ---- 右：PoS 押金摇号 ----
     ax = axes[1]
-    ax.text(5, 9.4, "PoS：押金 + 摇号轮值", ha="center", fontsize=18,
+    ax.text(5, 9.4, "PoS：质押 + 随机轮值", ha="center", fontsize=18,
             color=INK, fontweight="bold")
     # 摇号机
     ax.add_patch(FancyBboxPatch((3.2, 6.9), 3.6, 1.9,
                                 boxstyle="round,pad=0.12", facecolor="#eaf1f8",
                                 edgecolor=BLUE, lw=2.2, zorder=3))
-    ax.text(5.0, 8.3, "每 12 秒摇一次号", ha="center", fontsize=13,
+    ax.text(5.0, 8.3, "每 12 秒抽一位", ha="center", fontsize=13,
             color=INK, fontweight="bold", zorder=4)
     ax.text(5.0, 7.5, "RANDAO 随机抽一位当值", ha="center", fontsize=10.5,
             color=SUB, zorder=4)
@@ -108,11 +108,11 @@ def fig_pow_vs_pos():
             arrow(ax, 5.0, 6.75, 5.0, 4.95, GREEN, lw=2.6, ms=17)
         else:
             node(ax, x, 4.0, 0.62, n, "#d8e8e2", "#9cc4b6", tc=INK, fs=9.5)
-    ax.text(5.0, 2.6, "押 32 ETH 才有资格，作恶罚没押金（slashing）",
+    ax.text(5.0, 2.6, "质押 32 ETH 才有资格，作恶会被罚没（slashing）",
             ha="center", fontsize=11, color=SUB)
     ax.text(5.0, 1.9, "别人只负责投票（attest），没抽中就没活干",
             ha="center", fontsize=11.5, color=GREEN, fontweight="bold")
-    ax.text(5.0, 0.75, "出块从“算力竞赛”变成“押金岗位”",
+    ax.text(5.0, 0.75, "出块权不再靠算力，靠质押加随机抽取",
             ha="center", fontsize=11.5, color=INK, fontweight="bold")
 
     save(fig, "mev-pow-vs-pos.png")
@@ -128,14 +128,14 @@ def fig_supply_chain():
     for s in ax.spines.values():
         s.set_visible(False)
 
-    ax.text(6.2, 9.3, "MEV 供应链：四个角色一台戏（PBS）", ha="center",
+    ax.text(6.2, 9.3, "MEV 供应链：四个角色（PBS）", ha="center",
             fontsize=19, color=INK, fontweight="bold")
 
     roles = [
-        (1.7,  "Searcher", "职业黄牛", "蹲点找 MEV", "造 bundle 原子包", RED),
-        (4.6,  "Builder",  "包工头",   "收散活打包", "组“利润最大的区块”", BLUE),
-        (7.5,  "Relay",    "担保快递柜", "不站队", "验货、只传报价", "#8a93a0"),
-        (10.4, "Validator", "当值房东", "只管收钱", "谁出价高签谁", GREEN),
+        (1.7,  "Searcher", "搜索者", "找机会", "造 bundle 原子包", RED),
+        (4.6,  "Builder",  "构建者",  "组装区块", "组利润最大的区块", BLUE),
+        (7.5,  "Relay",    "中继",    "验区块、传报价", "只给出价和哈希", "#8a93a0"),
+        (10.4, "Validator", "验证者", "只管签名", "谁出价高签谁", GREEN),
     ]
     bw, bh, y0 = 2.3, 2.6, 4.0
     for x, en, cn, tag, desc, color in roles:
@@ -154,7 +154,7 @@ def fig_supply_chain():
                 zorder=4)
 
     # 信息流：箭头走框间空隙，步骤标签抬到方框上方
-    steps = ["① bundle 原子包", "② 区块 + 报价 + 哈希", "③ 最高报价（盲盒）"]
+    steps = ["① bundle 原子包", "② 区块 + 报价 + 哈希", "③ 最高报价（只有哈希）"]
     centers = [r[0] for r in roles]
     for x0, x1, lab in zip(centers[:-1], centers[1:], steps):
         arrow(ax, x0 + bw / 2 + 0.12, y0 + bh / 2, x1 - bw / 2 - 0.12,
@@ -168,9 +168,9 @@ def fig_supply_chain():
                                  linestyle="--", zorder=2))
     ax.text(6.05, 2.55, "钱流：MEV 大头经“出价”流向 Validator", ha="center",
             fontsize=13, color=GREEN, fontweight="bold")
-    ax.text(6.05, 1.35, "Searcher 留 1~1.5 成，Builder 留零头，赢家通吃、输家不亏本金（bundle 原子性）",
+    ax.text(6.05, 1.35, "Searcher 留 1~1.5 成，Builder 留一小部分；没中标不亏本金（bundle 原子性）",
             ha="center", fontsize=10.5, color=SUB)
-    ax.text(6.2, 0.5, "以前夹你的是一个矿工，现在夹你的是一条流水线",
+    ax.text(6.2, 0.5, "以前是矿工一个人排序，现在排序拆成四个角色",
             ha="center", fontsize=13, color=INK, fontweight="bold")
 
     save(fig, "mev-supply-chain.png")

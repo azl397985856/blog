@@ -84,10 +84,10 @@ def fig_pipeline():
             ha="center", fontsize=12, color=SUB)
 
     steps = [
-        (2.05, "静态分析", "机器粗筛 ＝ CT 扫描", "Slither 扫已知模式\n秒级出粗筛清单", BLUE),
-        (5.15, "人工审查", "老医生问诊 ＝ 费用大头", "业务逻辑、经济模型\n组合场景，全靠人想", RED),
-        (8.25, "报告分级", "体检报告式定级", "每条发现带一个标签\nCritical → Informational", "#8a93a0"),
-        (11.35, "修复确认", "复诊，验证补丁", "复核修复项标 mitigated\n未修条目留在报告里", GREEN),
+        (2.05, "静态分析", "机器粗筛", "Slither 扫已知模式\n秒级出粗筛清单", BLUE),
+        (5.15, "人工审查", "费用大头，也是价值大头", "业务逻辑、经济模型\n组合场景，全靠人读代码", RED),
+        (8.25, "报告分级", "按严重度定级", "每条发现带一个标签\nCritical → Informational", "#8a93a0"),
+        (11.35, "修复确认", "验证修复补丁", "复核修复项标 mitigated\n未修条目留在报告里", GREEN),
     ]
     bw, bh, y0 = 2.62, 3.0, 4.15
     for i, (x, title, equiv, desc, color) in enumerate(steps):
@@ -112,11 +112,11 @@ def fig_pipeline():
         ax.text((x0 + x1) / 2, y0 + bh + 0.62, lab, ha="center",
                 fontsize=11, color=INK, fontweight="bold")
 
-    ax.text(6.4, 3.0, "机器先筛、人再判断：CT 扫描 + 老医生问诊，缺一不可",
+    ax.text(6.4, 3.0, "机器先筛、人再判断，两步缺一不可",
             ha="center", fontsize=13, color=INK, fontweight="bold")
-    ax.text(6.4, 2.15, "CT 只认得影像上见过的病；业务逻辑的怪病，机器看不出来",
+    ax.text(6.4, 2.15, "机器只认得已知模式；业务逻辑的问题，机器看不出来",
             ha="center", fontsize=10.5, color=SUB)
-    ax.text(6.4, 1.05, "审计是时间盒内的抽检，不是保险单——体检报告不能保证你一年不生病",
+    ax.text(6.4, 1.05, "审计是时间盒内的抽检，不是保险单：代码改了，报告就管不着了",
             ha="center", fontsize=13, color=RED, fontweight="bold")
 
     save(fig, "audit-pipeline.png")
@@ -133,11 +133,11 @@ def fig_severity():
 
     cx, apex_y, base_y, half_base = 4.6, 8.9, 3.0, 3.5
     bands = [
-        ("Critical",      "#e8554e", "#c93f39", "资金现在就能被偷，几乎无需前置条件", "＝体检报告上的“立刻住院”", "white"),
-        ("High",          "#ec7d5f", "#d0603f", "触发条件现实可行，损失概率高",       "＝“尽快就诊”——钥匙挂在门上", "white"),
-        ("Medium",        "#f2a488", "#d98b4f", "特定条件下造成有限损失或功能受限",   "＝“定期复查”——窗户没关，得费劲爬", "white"),
-        ("Low",           "#f7cbb8", "#d9a17c", "偏离最佳实践，存在间接风险",         "＝“注意生活习惯”——猫眼装反了", INK),
-        ("Informational", "#d9dee4", "#a9b2bc", "建议与风格提示",                     "＝医生的唠叨——把花盆挪一挪", INK),
+        ("Critical",      "#e8554e", "#c93f39", "资金现在就能被偷，几乎无需前置条件", "门没锁，谁都能进来搬东西", "white"),
+        ("High",          "#ec7d5f", "#d0603f", "触发条件现实可行，损失概率高",       "锁了，但钥匙挂在门边", "white"),
+        ("Medium",        "#f2a488", "#d98b4f", "特定条件下造成有限损失或功能受限",   "窗户没关，得费点劲爬", "white"),
+        ("Low",           "#f7cbb8", "#d9a17c", "偏离最佳实践，存在间接风险",         "猫眼装反了，暂时出不了大事", INK),
+        ("Informational", "#d9dee4", "#a9b2bc", "建议与风格提示",                     "建议把花盆挪一挪", INK),
     ]
     bh = (apex_y - base_y) / len(bands)
 
@@ -168,7 +168,7 @@ def fig_severity():
 
     ax.text(5.0, 1.85, "读报告先扫塔尖：只要存在未修复的 Critical，剩下的都不用看了",
             ha="center", fontsize=13, color=INK, fontweight="bold")
-    ax.text(5.0, 0.95, "同一条发现，不同公司可能差一档定级——看分布，别抠单个标签",
+    ax.text(5.0, 0.95, "同一条发现，不同公司可能差一档定级；看分布，别抠单个标签",
             ha="center", fontsize=10.5, color=SUB)
 
     save(fig, "audit-severity.png")
@@ -179,7 +179,7 @@ def fig_scope():
     fig, ax = plt.subplots(figsize=(12.4, 6.0))
     blank_ax(ax, 12.4, 10)
 
-    ax.text(6.2, 9.4, "Scope：体检套餐里没包含的器官 ＝ 没查", ha="center",
+    ax.text(6.2, 9.4, "Scope：范围之外的合约 ＝ 没查", ha="center",
             fontsize=18, color=INK, fontweight="bold")
 
     # ---- 左：审了的合约 ----
@@ -196,7 +196,7 @@ def fig_scope():
                 color=INK, zorder=4)
     ax.text(3.15, 3.75, "commit a1b2c3d · 部署地址已对表", ha="center",
             fontsize=10.5, color=SUB, zorder=4)
-    ax.text(3.15, 3.15, "套餐内的器官，都查过了", ha="center", fontsize=10.5,
+    ax.text(3.15, 3.15, "范围内的合约，都查过了", ha="center", fontsize=10.5,
             color=GREEN, fontweight="bold", zorder=4)
 
     # ---- 中：Scope 边界 ----
@@ -214,7 +214,7 @@ def fig_scope():
             color=RED, fontweight="bold", zorder=4)
     mines = [
         (8.0, 6.45, "VaultV2.sol", "审计之后新加的函数"),
-        (10.7, 6.2, "Staking.sol", "第三方合约，没进套餐"),
+        (10.7, 6.2, "Staking.sol", "第三方合约，不在范围内"),
         (9.3, 4.7, "? ? ?", "你不知道还有什么"),
     ]
     for mx, my, name, note in mines:
@@ -224,7 +224,7 @@ def fig_scope():
         ax.text(mx, my - 1.02, note, ha="center", fontsize=9,
                 color=SUB, zorder=4)
 
-    ax.text(6.2, 1.8, "范围之外的部分等于裸奔：Euler 就死在这——审的是旧版，出事的是审计后新加的函数",
+    ax.text(6.2, 1.8, "范围之外的等于没查：Euler 审的是旧版，出事的是审计后新加的函数",
             ha="center", fontsize=12.5, color=INK, fontweight="bold")
     ax.text(6.2, 0.9, "拿到报告先对表：审的，和链上跑的，是不是同一套代码",
             ha="center", fontsize=10.5, color=SUB)

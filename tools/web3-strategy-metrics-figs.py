@@ -75,10 +75,10 @@ def fig_montecarlo():
                 fontsize=13.5, color=RED, fontweight="bold", ha="right",
                 arrowprops=dict(arrowstyle="-|>", color=RED, lw=1.8))
     ax.text(2.62, ymax * 0.50,
-            f"只有 {above_18:.1f}% 的猴子\n蒙进这条线",
+            f"只有 {above_18:.1f}% 的策略\n超过这条线",
             ha="left", fontsize=13, color=RED, fontweight="bold")
     ax.text(-3.45, ymax * 0.86,
-            "1000 只猴子掷飞镖：\n每天从均值为 0 的分布里\n抽一个收益率，零 edge",
+            "1000 个随机策略：\n每天从均值为 0 的分布里\n抽一个收益率，期望为零",
             ha="left", fontsize=12.5, color=SUB)
 
     ax.set_xlim(min(bins[0], -1.6), max(bins[-1], 3.4))
@@ -93,10 +93,10 @@ def fig_montecarlo():
     ax.grid(axis="y", color=GUIDE, lw=0.8)
     ax.set_axisbelow(True)
 
-    ax.set_title("运气能考多高？1000 个零 edge 随机策略的夏普分布（seed=2026）",
+    ax.set_title("1000 个随机策略的夏普分布（seed=2026）",
                  fontsize=16, color=INK, fontweight="bold", pad=14)
     ax.text(0.5, -0.17,
-            "你的策略要跑赢猴群的 95%，才有资格谈“本事”——一年样本的门槛是 1.65",
+            "你的策略要超过随机策略的 95%，才算有真本事；一年样本的门槛是 1.65",
             transform=ax.transAxes, ha="center", fontsize=13, color=INK,
             fontweight="bold")
 
@@ -146,16 +146,16 @@ def fig_two_curves():
     fig, ax = plt.subplots(figsize=(11.2, 6.2))
     days = list(range(1, 366))
     ax.plot(days, wild_navs, color=RED, lw=2.0, zorder=3,
-            label=f"策略 A：坐过山车（年化夏普 ≈ {s_wild:.1f}）")
+            label=f"策略 A：波动大（年化夏普 ≈ {s_wild:.1f}）")
     ax.plot(days, calm_navs, color=GREEN, lw=2.6, zorder=4,
-            label=f"策略 B：匀速爬坡（年化夏普 ≈ {s_calm:.1f}）")
+            label=f"策略 B：波动小（年化夏普 ≈ {s_calm:.1f}）")
     ax.scatter([365, 365], [wild_navs[-1], calm_navs[-1]],
                color=[RED, GREEN], s=52, zorder=5)
     ax.annotate("终点一样：都是一年 +65%", xy=(365, target + 0.005),
                 xytext=(286, 1.99), fontsize=13, color=INK,
                 fontweight="bold", ha="center",
                 arrowprops=dict(arrowstyle="-|>", color=INK, lw=1.6))
-    ax.text(152, 0.82, "同样的收益，A 每天心跳过速\nB 该吃吃该睡睡",
+    ax.text(152, 0.82, "同样的收益，A 回撤大\nB 回撤小",
             fontsize=13, color=SUB, ha="center")
 
     ax.set_xlim(1, 380)
@@ -171,10 +171,10 @@ def fig_two_curves():
     ax.set_axisbelow(True)
     ax.legend(loc="upper left", fontsize=13, frameon=False)
 
-    ax.set_title("收益相同，波动不同：夏普惩罚的是路上的颠簸",
+    ax.set_title("收益相同，波动不同：夏普比的是收益除以波动",
                  fontsize=16, color=INK, fontweight="bold", pad=14)
     ax.text(0.5, -0.155,
-            "夏普 = 每承受一份波动换来的收益——终点相同，谁走得稳谁的分数高",
+            "夏普 = 收益除以波动；终点相同时，波动小的分数高",
             transform=ax.transAxes, ha="center", fontsize=13, color=INK,
             fontweight="bold")
 
@@ -235,10 +235,10 @@ def fig_drawdown():
     ax.grid(axis="y", color=GUIDE, lw=0.8)
     ax.set_axisbelow(True)
 
-    ax.set_title("最大回撤 MDD：峰谷法——离历史高点最深的那一跌",
+    ax.set_title("最大回撤 MDD：离历史高点最深的那一跌",
                  fontsize=16, color=INK, fontweight="bold", pad=14)
     ax.text(0.5, -0.16,
-            "它回答的问题是：这策略最难熬的时候，有多难熬？",
+            "也就是最难熬的时候亏了多少",
             transform=ax.transAxes, ha="center", fontsize=13, color=INK,
             fontweight="bold")
 

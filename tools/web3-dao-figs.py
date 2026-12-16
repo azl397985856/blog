@@ -57,7 +57,7 @@ def fig_governance_flow():
             ha="center", fontsize=17, color=INK, fontweight="bold")
 
     stages = [
-        ("① 提案",     ["业主动议上链", "Alice 持 250 枚", "≥ 门槛 100 枚"], BLUE,  "T+0h"),
+        ("① 提案",     ["发起提案", "Alice 持 250 枚", "≥ 门槛 100 枚"], BLUE,  "T+0h"),
         ("② 投票期",   ["为期 7 天", "赞成 4,150", "反对 300"],              BLUE,  "T+1h 起"),
         ("③ quorum",   ["参与 44.5% ≥ 20%", "赞成率 93.3% 过半", "=> 通过"],  GREEN, "T+169h"),
         ("④ 公示期",   ["Timelock 锁 48h", "链上全程可见", "发现问题可撤销"], RED,   "T+169~217h"),
@@ -97,13 +97,13 @@ def fig_governance_flow():
                        (bx0 + bw_total, "T+217h 执行", "right")]:
         ax.text(x, by - 0.38, lab, ha=ha, fontsize=10.5, color=SUB,
                 fontweight="bold")
-    ax.annotate("这 48 小时是给全小区留的反悔窗口",
+    ax.annotate("这 48 小时留给社区审查、撤销",
                 xy=(bx0 + w1 + w2 / 2, by + bh + 0.05),
                 xytext=(7.7, 4.15), fontsize=11.5, color=RED,
                 fontweight="bold", ha="center",
                 arrowprops=dict(arrowstyle="-|>", color=RED, lw=1.6))
 
-    ax.text(6.4, 0.8, "慢是慢了点，但每一分钱的去向都在链上，谁也赖不了账",
+    ax.text(6.4, 0.8, "慢是慢了点，但钱的去向都在链上，人人可查",
             ha="center", fontsize=13, color=INK, fontweight="bold")
 
     save(fig, "dao-governance-flow.png")
@@ -145,22 +145,22 @@ def fig_flashloan_attack():
                 zorder=4)
 
     panel(3.2, "无 Timelock（Beanstalk 同款）", RED,
-          [("① 闪电贷借入 60,000,000 票", "零抵押，一分钟前还是穷光蛋"),
-           ("② 借来的票全部投赞成", "外加 25 万美元“慈善捐款”贿选"),
+          [("① 闪电贷借入 60,000,000 票", "零抵押，借来的票照样算"),
+           ("② 借来的票全部投赞成", "外加 25 万美元捐款拉票"),
            ("③ 提案通过，当块执行", "没有公示期，通过即可动钱"),
-           ("④ 归还闪电贷", "金库 $182,000,000 已被搬空")],
-          "净利润 +$181,695,800", "13 秒走完全程：借票 → 投票 → 搬空 → 还钱",
+           ("④ 归还闪电贷", "金库 $182,000,000 被转走")],
+          "净利润 +$181,695,800", "13 秒走完全程：借票 → 投票 → 转走 → 还钱",
           "#fdf1f0")
 
     panel(9.6, "有 24h Timelock（只加这一条）", GREEN,
-          [("① 闪电贷借入 60,000,000 票", "同样顺利，一秒成为控股方"),
+          [("① 闪电贷借入 60,000,000 票", "同样顺利，票数一样多"),
            ("② 借来的票全部投赞成", "投票结果一模一样：66.0% / 93.2%"),
            ("③ 提案通过，但卡在公示期", "24 小时内不可执行"),
            ("④ 社区发现，守护者撤销", "票早已归还，金库分文未动")],
           "净利润 −$304,200", "倒贴手续费 $54,000 + 贿款 $250,000 + gas $200",
           "#eaf6f1")
 
-    ax.text(6.4, 0.35, "投票环节完全相同，结局天差地别——差的就是那 24 小时",
+    ax.text(6.4, 0.35, "投票环节完全相同，差的就是那 24 小时",
             ha="center", fontsize=12.5, color=INK, fontweight="bold")
 
     save(fig, "dao-flashloan-attack.png")
@@ -172,7 +172,7 @@ def fig_timelock_shield():
     fig, ax = plt.subplots(figsize=(12.4, 5.4))
     blank(ax, xlim=12.4)
 
-    ax.text(6.2, 9.4, "借来的票，保质期只有一个区块；公示期却要撑 24 小时",
+    ax.text(6.2, 9.4, "借来的票只能撑一个区块；公示期却要等 24 小时",
             ha="center", fontsize=16.5, color=INK, fontweight="bold")
 
     # 上行：无 Timelock
@@ -187,7 +187,7 @@ def fig_timelock_shield():
     ax.add_patch(FancyBboxPatch((4.5, 7.0), 4.6, 1.2, boxstyle="round,pad=0.12",
                                 facecolor="#fdf1f0", edgecolor=RED, lw=2.4,
                                 zorder=3))
-    ax.text(6.8, 7.85, "当块执行：金库 $182,000,000 搬空", ha="center",
+    ax.text(6.8, 7.85, "当块执行：金库 $182,000,000 被转走", ha="center",
             fontsize=13, color=RED, fontweight="bold", zorder=4)
     ax.text(6.8, 7.3, "执行就发生在借票的同一个区块里，票还没还", ha="center",
             fontsize=10, color=INK, zorder=4)
@@ -218,7 +218,7 @@ def fig_timelock_shield():
     ax.text(11.0, 3.65, "手里已无一票", ha="center", fontsize=10, color=INK,
             zorder=4)
 
-    ax.text(6.2, 1.3, "闪电贷的铁律：同一笔交易内必须还清——借来的票活不过一个区块，等不到执行那天",
+    ax.text(6.2, 1.3, "闪电贷必须在同一笔交易内还清，借来的票只能撑一个区块，等不到执行那天",
             ha="center", fontsize=12.5, color=INK, fontweight="bold")
 
     save(fig, "dao-timelock-shield.png")

@@ -82,15 +82,15 @@ def fig_userop_flow():
     ax.set_ylim(0, 10)
     clean(ax)
 
-    ax.text(6.4, 9.3, "ERC-4337：一次“链上外卖”的完整旅程", ha="center",
+    ax.text(6.4, 9.3, "ERC-4337：一个 UserOp 从提交到执行", ha="center",
             fontsize=19, color=INK, fontweight="bold")
 
     roles = [
-        (1.5,  "你写订单",   "UserOperation", "意图单：想干嘛 + 签名", RED),
-        (4.0,  "跑腿小哥",   "Bundler",       "抢单合并配送，垫付 gas", BLUE),
-        (6.5,  "外卖平台",   "EntryPoint",    "验签、防重放、调度执行", INK),
-        (9.0,  "会员免运费", "Paymaster",     "配送费我出，事后收 USDC", "#8a93a0"),
-        (11.5, "智能门锁",   "Account",       "validateUserOp 自定规则", GREEN),
+        (1.5,  "用户签名请求", "UserOperation", "要执行的调用 + 签名", RED),
+        (4.0,  "打包上链", "Bundler",       "收集一批 UserOp，垫付 gas", BLUE),
+        (6.5,  "入口合约", "EntryPoint",    "验签、防重放、调度执行", INK),
+        (9.0,  "代付 gas", "Paymaster",     "替用户出 gas，事后收 USDC", "#8a93a0"),
+        (11.5, "账户合约", "Account",       "自己定义验证规则", GREEN),
     ]
     bw, bh, y0 = 1.95, 2.9, 4.4
     for i, (x, cn, en, desc, color) in enumerate(roles):
@@ -102,14 +102,14 @@ def fig_userop_flow():
                 fontweight="bold", zorder=4)
         ax.text(x, y0 + bh - 1.3, f"＝ {en}", ha="center", fontsize=12.5,
                 color=INK, fontweight="bold", zorder=4)
-        ax.text(x, y0 + bh - 2.1, desc, ha="center", fontsize=9, color=SUB,
+        ax.text(x, y0 + bh - 2.1, desc, ha="center", fontsize=8.5, color=SUB,
                 zorder=4)
         if i < 4:
             x1 = roles[i + 1][0]
             arrow(ax, x + bw / 2 + 0.08, y0 + bh / 2, x1 - bw / 2 - 0.08,
                   y0 + bh / 2, INK, lw=2.4, ms=16)
 
-    steps = ["① 提交订单", "② 打包上链", "③ 核验订单", "④ 代付运费"]
+    steps = ["① 提交 UserOp", "② 打包上链", "③ 验证", "④ 代付 gas"]
     for (x0, x1, lab) in zip([r[0] for r in roles][:-1], [r[0] for r in roles][1:], steps):
         ax.text((x0 + x1) / 2, y0 + bh + 0.75, lab, ha="center", fontsize=12,
                 color=INK, fontweight="bold")
@@ -117,9 +117,9 @@ def fig_userop_flow():
     ax.add_patch(FancyBboxPatch((1.2, 1.15), 10.4, 1.9,
                                 boxstyle="round,pad=0.14", facecolor="#eef1f5",
                                 edgecolor=SUB, lw=1.2, zorder=2))
-    ax.text(6.4, 2.55, "全程你的 ETH 余额可以是 0：gas 从 EntryPoint 里的预存款扣（运费早充值过了）",
+    ax.text(6.4, 2.55, "全程你的 ETH 余额可以是 0：gas 从 EntryPoint 里的预存款扣",
             ha="center", fontsize=12, color=INK, fontweight="bold")
-    ax.text(6.4, 1.6, "真实顺序：平台先验完全部订单再统一执行；有订单验签失败，整笔 bundle 回滚、小哥白跑",
+    ax.text(6.4, 1.6, "真实顺序：EntryPoint 先验完全部 UserOp 再统一执行；有一个验签失败，整笔 bundle 回滚，Bundler 白付 gas",
             ha="center", fontsize=10.5, color=SUB)
 
     save(fig, "aa-userop-flow.png")
@@ -133,45 +133,52 @@ def fig_eoa_vs_contract():
         ax.set_ylim(0, 10)
         clean(ax)
 
-    # ---- 左：EOA 旧门锁 ----
+    # ---- 左：EOA ----
     ax = axes[0]
-    ax.text(5, 9.4, "EOA：一把钥匙管一切的旧门锁", ha="center", fontsize=17,
+    ax.text(5, 9.4, "EOA：账户规则写死在协议里", ha="center", fontsize=17,
             color=INK, fontweight="bold")
-    door(ax, 2.2, 2.0, 2.2, 3.9, RED)
-    key(ax, 4.4, 7.6, 1.0, RED)
-    ax.text(5.9, 7.6, "一把钥匙 ＝ 全部权限", ha="left", fontsize=11.5,
+    ax.text(5, 8.35, "一把私钥 ＝ 全部权限", ha="center", fontsize=12,
             color=RED, fontweight="bold", va="center")
-    sins = [("钥匙丢了 ＝ 家没了", "没有挂失补办，换钥匙 ＝ 搬家"),
-            ("交物业费只收现金", "gas 只能用 ETH 付"),
-            ("进门规则只有一种", "签名对就放行，没地方写规则")]
+    sins = [("私钥丢了，资产就动不了", "没有挂失，换私钥 ＝ 换地址"),
+            ("手续费只能用 ETH 付", "别人也没法代付"),
+            ("验证规则只有一条", "签名对就放行，没地方写规则")]
     for i, (head, sub) in enumerate(sins):
-        y = 5.6 - i * 1.8
-        ax.text(4.4, y, "× " + head, ha="left", fontsize=12,
-                color=RED, fontweight="bold")
-        ax.text(4.4, y - 0.55, sub, ha="left", fontsize=10, color=SUB)
-    ax.text(2.2, 0.7, "出厂焊死，没有接口", ha="center", fontsize=11,
+        y = 6.9 - i * 2.1
+        ax.add_patch(FancyBboxPatch((1.0, y - 1.2), 8.0, 1.7,
+                                    boxstyle="round,pad=0.1", facecolor="#fdf1f0",
+                                    edgecolor=RED, lw=1.6, zorder=3))
+        ax.text(5, y + 0.05, "× " + head, ha="center", fontsize=12.5,
+                color=RED, fontweight="bold", zorder=4)
+        ax.text(5, y - 0.65, sub, ha="center", fontsize=10, color=SUB, zorder=4)
+    ax.text(5, 0.7, "协议层的规则，改不了", ha="center", fontsize=11,
             color=RED, fontweight="bold")
 
     # ---- 右：智能合约账户 ----
     ax = axes[1]
-    ax.text(5, 9.4, "智能合约账户：可编程的智能门锁", ha="center", fontsize=17,
+    ax.text(5, 9.4, "智能合约账户：规则写在合约里", ha="center", fontsize=17,
             color=INK, fontweight="bold")
-    door(ax, 5.0, 1.3, 2.2, 3.9, GREEN, smart=True)
-    ax.text(5.0, 0.75, "规则写在合约里，链上强制执行", ha="center",
-            fontsize=11, color=GREEN, fontweight="bold")
-    feats = [("社交恢复", "钥匙丢了，5 个保管人\n3 个点头配把新钥匙"),
-             ("限额白名单", "“小孩只能进书房”\n终于能写进锁里"),
-             ("gas 代付", "物业费代缴，\n甚至完全免单")]
+    feats = [("社交恢复", "私钥丢了\n3 个 guardian 签名\n就能换 owner"),
+             ("限额 / 白名单", "单日限额、白名单\n规则写在合约里"),
+             ("gas 代付", "应用方垫 ETH\n你用 USDC 结账")]
     for i, (tag, desc) in enumerate(feats):
-        x = 2.0 + i * 3.0
-        ax.add_patch(FancyBboxPatch((x - 1.35, 6.0), 2.7, 2.3,
+        x = 1.75 + i * 3.25
+        ax.add_patch(FancyBboxPatch((x - 1.5, 6.0), 3.0, 2.3,
                                     boxstyle="round,pad=0.1",
                                     facecolor="#eaf1f8" if i != 1 else "#d8e8e2",
                                     edgecolor=GREEN, lw=2.0, zorder=3))
         ax.text(x, 7.75, tag, ha="center", fontsize=12.5,
                 color=GREEN, fontweight="bold", zorder=4)
-        ax.text(x, 6.85, desc, ha="center", fontsize=9.2, color=INK, zorder=4)
-        arrow(ax, x, 5.9, 5.0 + (x - 5.0) * 0.24, 5.35, GREEN, lw=1.8, ms=14)
+        ax.text(x, 6.75, desc, ha="center", va="center", fontsize=9, color=INK, zorder=4)
+        arrow(ax, x, 5.9, 5.0 + (x - 5.0) * 0.24, 3.75, GREEN, lw=1.8, ms=14)
+    ax.add_patch(FancyBboxPatch((2.6, 1.4), 4.8, 2.25,
+                                boxstyle="round,pad=0.14", facecolor="#ffffff",
+                                edgecolor=GREEN, lw=2.4, zorder=3))
+    ax.text(5.0, 3.05, "账户合约", ha="center", fontsize=13,
+            color=GREEN, fontweight="bold", zorder=4)
+    ax.text(5.0, 2.2, "怎么验签、怎么付 gas、怎么执行\n由代码决定，链上强制执行",
+            ha="center", va="center", fontsize=10, color=SUB, zorder=4)
+    ax.text(5.0, 0.7, "EOA 的三个限制，在这里都只是几行代码", ha="center",
+            fontsize=11, color=GREEN, fontweight="bold")
 
     save(fig, "aa-eoa-vs-contract.png")
 
@@ -183,7 +190,7 @@ def fig_social_recovery():
     ax.set_ylim(0, 10)
     clean(ax)
 
-    ax.text(5.6, 9.5, "社交恢复：5 个保管人，3 个点头换新钥匙", ha="center",
+    ax.text(5.6, 9.5, "社交恢复：5 个 guardian，凑 3 个签名换 owner", ha="center",
             fontsize=19, color=INK, fontweight="bold")
 
     # 账户（家）
@@ -223,11 +230,11 @@ def fig_social_recovery():
     ax.add_patch(FancyBboxPatch((2.9, 1.4), 5.4, 1.1,
                                 boxstyle="round,pad=0.12", facecolor="#d8e8e2",
                                 edgecolor=GREEN, lw=2.4, zorder=3))
-    ax.text(5.6, 1.95, "换上新钥匙，旧钥匙作废；资产原地不动", ha="center",
+    ax.text(5.6, 1.95, "owner 换成新密钥，旧密钥作废；资产原地不动", ha="center",
             fontsize=12.5, color=INK, fontweight="bold", zorder=4)
 
     # 红色警示（底部一行，避免与方框相撞）
-    ax.text(5.6, 0.55, "guardian 只能换锁、搬不走家里的东西；现任 owner 可一票否决恢复请求",
+    ax.text(5.6, 0.55, "guardian 只能换 owner、动不了资产；现任 owner 可一票否决恢复请求",
             ha="center", fontsize=11.5, color=RED, fontweight="bold")
 
     save(fig, "aa-social-recovery.png")

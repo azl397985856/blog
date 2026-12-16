@@ -155,7 +155,7 @@ def fig_basefee_curve():
         ax.spines[s].set_color(GUIDE)
     ax.grid(axis="y", color="#eef1f5", lw=0.8)
     ax.set_axisbelow(True)
-    ax.set_title("base fee 的心跳：连续满块每块 +12.5%，空块 -12.5%，平稳后冻结",
+    ax.set_title("base fee 的变化：连续满块每块 +12.5%，空块 -12.5%，平稳后冻结",
                  fontsize=13.5, color=INK, pad=26)
     save(fig, "gas-basefee-curve.png")
 

@@ -63,20 +63,20 @@ def arrow(ax, x1, y1, x2, y2, color=INK, lw=1.6, alpha=1.0, ls="-"):
 def fig_pipeline():
     fig, ax = new_ax(14.6, 5.2)
 
-    ax.text(7.3, 4.9, "从熵到地址：一条流水线", ha="center", va="center",
+    ax.text(7.3, 4.9, "从熵到地址的流程", ha="center", va="center",
             fontsize=17, fontweight="bold", color=INK)
-    ax.text(7.3, 4.5, "三份规范接力：BIP39 翻译成人话，BIP32/BIP44 生儿育女，Keccak 压缩成账号",
+    ax.text(7.3, 4.5, "三份规范接力：BIP39 把随机数变成助记词，BIP32/BIP44 派生密钥，Keccak-256 算出地址",
             ha="center", va="center", fontsize=10.5, color=SUB)
 
     xs = [1.15, 3.6, 6.05, 8.5, 10.95, 13.4]
     titles = ["熵", "助记词", "种子", "私钥", "公钥", "地址"]
     subs = [
-        "掷 128 次硬币\n128 位随机数",
-        "12 个人话单词\n自带防抄错自检位",
-        "512 bit\n所有钥匙的祖先",
-        "256 位大数\n从树上摘下来的",
+        "128 位随机数\n即 16 字节",
+        "12 个单词\n自带校验位",
+        "512 bit\n整棵密钥树的起点",
+        "256 位大数\n由种子派生",
         "曲线上的一个点\n可以随意公开",
-        "0x + 40 位 hex\n能晒出来的账号",
+        "0x + 40 位 hex\n可以公开",
     ]
     BW, BH, CY = 1.95, 1.5, 3.35
     for x, t, s_ in zip(xs, titles, subs):
@@ -88,8 +88,8 @@ def fig_pipeline():
 
     # 箭头与"干了什么"标注
     labels = [
-        "加校验和\n查 2048 词密码本",
-        "PBKDF2\n慢磨 2048 轮",
+        "加校验和\n查 2048 词表",
+        "PBKDF2\n迭代 2048 轮",
         "HMAC-SHA512\n逐级 HD 派生",
         "secp256k1\n椭圆曲线乘法",
         "Keccak-256\n取后 20 字节",
@@ -103,9 +103,9 @@ def fig_pipeline():
 
     # 底部三个阶段条
     bars = [
-        (0.25, 7.27, BLUE, 0.10, "BIP39：把随机数翻译成人话"),
+        (0.25, 7.27, BLUE, 0.10, "BIP39：随机数变成助记词"),
         (7.27, 9.72, GREEN, 0.12, "BIP32/BIP44：种子长成密钥树"),
-        (9.72, 14.35, RED, 0.08, "以太坊：公钥压缩成地址"),
+        (9.72, 14.35, RED, 0.08, "以太坊：公钥哈希成地址"),
     ]
     for x1, x2, c, a, t in bars:
         ax.add_patch(FancyBboxPatch((x1, 0.62), x2 - x1, 0.5,
@@ -121,12 +121,12 @@ def fig_pipeline():
 def fig_hd_tree():
     fig, ax = new_ax(13.2, 8.4)
 
-    ax.text(6.6, 8.05, "HD 派生树：一颗种子繁衍出一族钥匙", ha="center",
+    ax.text(6.6, 8.05, "HD 派生树：种子逐级派生出密钥", ha="center",
             va="center", fontsize=17, fontweight="bold", color=INK)
 
     # 节点：(cx, cy, w, h, 主文字, 小字, 边色)
     seed = (4.1, 7.15, 2.4, 0.62, "种子（512 bit）", None, BLUE)
-    m = (4.1, 6.0, 2.7, 0.78, "m / 44' / 60'", "始祖", INK)
+    m = (4.1, 6.0, 2.7, 0.78, "m / 44' / 60'", "前三级", INK)
     acc0 = (2.5, 4.62, 1.9, 0.7, "账户 0'", None, INK)
     acc1 = (5.9, 4.62, 1.9, 0.7, "账户 1'", None, INK)
     ch0 = (1.5, 3.22, 1.7, 0.62, "外部链 0", None, INK)
@@ -167,8 +167,8 @@ def fig_hd_tree():
     # 右侧路径注释（与各层对齐）
     notes = [
         (7.15, "m：种子一步生成的主密钥", BLUE),
-        (6.0, "44'：声明\"我遵循 BIP44\"\n60'：币种编号，以太坊的\"区号\"", RED),
-        (4.62, "账户 0' / 1'：第几个账户\n带撇号 = hardened，各家锁各家的门", GREEN),
+        (6.0, "44'：声明\"我遵循 BIP44\"\n60'：币种编号，以太坊是 60", RED),
+        (4.62, "账户 0' / 1'：第几个账户\n带撇号 = hardened，账户互相隔离", GREEN),
         (3.22, "外部链 0：放收钱的地址\n找零链 1：放找零的地址", SUB),
         (1.85, "地址 0,1,2…：第几个收款地址\n不带撇号 = 普通派生，只读钱包也能看", SUB),
     ]
@@ -177,7 +177,7 @@ def fig_hd_tree():
         ax.text(8.1, y, t, ha="left", va="center", fontsize=10.5,
                 color=INK if c != SUB else SUB, linespacing=1.6)
 
-    ax.text(6.6, 0.5, "m/44'/60'/0'/0/0，就是从树顶走到\"地址 0\"的那条路：路径唯一，结果唯一",
+    ax.text(6.6, 0.5, "m/44'/60'/0'/0/0，就是从树根走到\"地址 0\"的那条路：路径唯一，结果唯一",
             ha="center", va="center", fontsize=11.5, color=RED)
 
     save(fig, "wallet-hd-tree.png")
@@ -201,7 +201,7 @@ def fig_multichain():
     box(ax, 6.5, 4.62, 3.8, 0.72, fc="white", ec=BLUE, lw=1.6)
     ax.text(6.5, 4.75, "BIP39 种子（512 bit）", ha="center", va="center",
             fontsize=12.5, fontweight="bold", color=INK)
-    ax.text(6.5, 4.45, "这一步与链无关，纯翻译", ha="center", va="center",
+    ax.text(6.5, 4.45, "这一步与链无关", ha="center", va="center",
             fontsize=9, color=SUB)
 
     # 左：ETH；右：SOL
@@ -213,13 +213,13 @@ def fig_multichain():
     box(ax, 3.3, 3.2, 3.1, 0.78, fc="white", ec=GREEN, lw=1.6)
     ax.text(3.3, 3.34, "m / 44' / 60'", ha="center", va="center",
             fontsize=13, fontweight="bold", color=INK)
-    ax.text(3.3, 3.02, "60 = 以太坊的\"区号\"", ha="center", va="center",
+    ax.text(3.3, 3.02, "60 = 以太坊的币种编号", ha="center", va="center",
             fontsize=9.3, color=SUB)
 
     box(ax, 9.7, 3.2, 3.1, 0.78, fc="white", ec=RED, lw=1.6)
     ax.text(9.7, 3.34, "m / 44' / 501'", ha="center", va="center",
             fontsize=13, fontweight="bold", color=INK)
-    ax.text(9.7, 3.02, "501 = Solana 的\"区号\"", ha="center", va="center",
+    ax.text(9.7, 3.02, "501 = Solana 的币种编号", ha="center", va="center",
             fontsize=9.3, color=SUB)
 
     arrow(ax, 3.3, 2.79, 3.3, 2.28, color=GREEN)
@@ -255,7 +255,7 @@ def fig_multichain():
     ax.text(9.7, 0.55, "一长串字母数字", ha="center", va="center",
             fontsize=9, color=SUB)
 
-    ax.text(6.5, 0.14, "路径不同 + 曲线不同 = 两套互不相通的钥匙，但祖先都是同一颗种子",
+    ax.text(6.5, 0.14, "路径不同 + 曲线不同 = 两套互不相通的密钥，但都来自同一个种子",
             ha="center", va="center", fontsize=11.5, color=RED)
 
     save(fig, "wallet-multichain.png")
