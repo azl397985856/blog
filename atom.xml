@@ -6,7 +6,7 @@
   <link href="/blog/atom.xml" rel="self"/>
   
   <link href="https://lucifer.ren/blog/"/>
-  <updated>2026-12-16T17:16:41.336Z</updated>
+  <updated>2026-12-18T04:45:39.407Z</updated>
   <id>https://lucifer.ren/blog/</id>
   
   <author>
@@ -15,6 +15,39 @@
   </author>
   
   <generator uri="http://hexo.io/">Hexo</generator>
+  
+  <entry>
+    <title>BG Client：自己跑的以太坊节点，怎么替别人答请求？</title>
+    <link href="https://lucifer.ren/blog/2026/12/18/web3-bg-client/"/>
+    <id>https://lucifer.ren/blog/2026/12/18/web3-bg-client/</id>
+    <published>2026-12-17T16:00:00.000Z</published>
+    <updated>2026-12-18T04:45:39.407Z</updated>
+    
+    <summary type="html">
+    
+      &lt;p&gt;打开 &lt;a href=&quot;https://client.buidlguidl.com/&quot; target=&quot;_blank&quot; rel=&quot;noopener&quot;&gt;client.buidlguidl.com&lt;/a&gt;，页面上最醒目的是一行命令：&lt;/p&gt;
+&lt;figure class=&quot;highlight bash&quot;&gt;&lt;table&gt;&lt;tr&gt;&lt;td class=&quot;gutter&quot;&gt;&lt;pre&gt;&lt;span class=&quot;line&quot;&gt;1&lt;/span&gt;&lt;br&gt;&lt;/pre&gt;&lt;/td&gt;&lt;td class=&quot;code&quot;&gt;&lt;pre&gt;&lt;span class=&quot;line&quot;&gt;/bin/bash -c &lt;span class=&quot;string&quot;&gt;&quot;&lt;span class=&quot;variable&quot;&gt;$(curl -fsSL https://bgclient.io)&lt;/span&gt;&quot;&lt;/span&gt;&lt;/span&gt;&lt;br&gt;&lt;/pre&gt;&lt;/td&gt;&lt;/tr&gt;&lt;/table&gt;&lt;/figure&gt;
+&lt;p&gt;页面说，跑起来就是一个以太坊节点；启动时带上 &lt;code&gt;--owner&lt;/code&gt; 参数，还能靠处理别人的请求赚一种叫 BGBRD 的积分。&lt;/p&gt;
+&lt;p&gt;自己电脑上的节点，怎么替素不相识的人回答请求？答了之后，积分怎么记到自己头上？这篇文章从这行命令开始。&lt;/p&gt;
+    
+    </summary>
+    
+      <category term="区块链" scheme="https://lucifer.ren/blog/categories/%E5%8C%BA%E5%9D%97%E9%93%BE/"/>
+    
+    
+      <category term="区块链" scheme="https://lucifer.ren/blog/tags/%E5%8C%BA%E5%9D%97%E9%93%BE/"/>
+    
+      <category term="web3" scheme="https://lucifer.ren/blog/tags/web3/"/>
+    
+      <category term="Ethereum" scheme="https://lucifer.ren/blog/tags/Ethereum/"/>
+    
+      <category term="节点" scheme="https://lucifer.ren/blog/tags/%E8%8A%82%E7%82%B9/"/>
+    
+      <category term="RPC" scheme="https://lucifer.ren/blog/tags/RPC/"/>
+    
+      <category term="BuidlGuidl" scheme="https://lucifer.ren/blog/tags/BuidlGuidl/"/>
+    
+  </entry>
   
   <entry>
     <title>PoS：不挖矿了，谁来出块？</title>
@@ -26,7 +59,7 @@
     <summary type="html">
     
       &lt;p&gt;2022 年 9 月 15 日，以太坊完成合并（The Merge）。从这一天起，出块不再比谁算得快，改成比谁押得多，共识算法从 PoW（工作量证明）换成了 PoS（权益证明）。矿机下岗，换成押了 ETH 的验证者来出块。&lt;/p&gt;
-&lt;p&gt;熟悉我的朋友应该知道，我经常从零实现一些东西帮助我理解。上一篇&lt;a href=&quot;/blog/2024/11/22/web3-zero-to-one/&quot;&gt;《从零开始构建区块链》&lt;/a&gt;里，我们实现过 PoW：不断改一个随机数去凑哈希条件，谁先凑出来谁出块。这一篇把这一块换掉，讲清楚换成 PoS 之后的几个问题：谁来出块，出了分叉听谁的，什么时候算板上钉钉，作恶和掉线各怎么罚，以及验证者到底能赚多少。&lt;/p&gt;
+&lt;p&gt;熟悉我的朋友应该知道，我经常从零实现一些东西帮助我理解。上一篇&lt;a href=&quot;https://lucifer.ren/blog/2024/11/22/web3-zero-to-one/&quot;&gt;《从零开始构建区块链》&lt;/a&gt;里，我们实现过 PoW：不断改一个随机数去凑哈希条件，谁先凑出来谁出块。这一篇把这一块换掉，讲清楚换成 PoS 之后的几个问题：谁来出块，出了分叉听谁的，什么时候算板上钉钉，作恶和掉线各怎么罚，以及验证者到底能赚多少。&lt;/p&gt;
     
     </summary>
     
@@ -54,7 +87,7 @@
     
     <summary type="html">
     
-      &lt;p&gt;先说两个词。以太坊主网也叫 L1，是全球共用、最安全也最贵的公共账本。L2（二层网络）架在主网之上，替主网处理交易：你的转账先在 L2 上处理，又快又便宜，L2 再定期把压缩后的账本交回主网。Arbitrum、Base 都是 L2，这套体系怎么从零搭起来，&lt;a href=&quot;/blog/2025/03/01/web3-l2-from-zero/&quot; title=&quot;从零实现区块链 - 侧链与L2&quot;&gt;《从零实现区块链 - 侧链与L2》&lt;/a&gt;里完整写过一遍。&lt;/p&gt;
+      &lt;p&gt;先说两个词。以太坊主网也叫 L1，是全球共用、最安全也最贵的公共账本。L2（二层网络）架在主网之上，替主网处理交易：你的转账先在 L2 上处理，又快又便宜，L2 再定期把压缩后的账本交回主网。Arbitrum、Base 都是 L2，这套体系怎么从零搭起来，&lt;a href=&quot;https://lucifer.ren/blog/2025/03/01/web3-l2-from-zero/&quot; title=&quot;从零实现区块链 - 侧链与L2&quot;&gt;《从零实现区块链 - 侧链与L2》&lt;/a&gt;里完整写过一遍。&lt;/p&gt;
 &lt;p&gt;在 L2 上转一笔账，手续费只要几分钱；同样的动作放到主网，动辄几美元。差出上百倍，靠的是一个叫 blob 的东西，2024 年 3 月上线，改写了”数据怎么上链”的规则。这篇文章算这笔账：blob 是什么、凭什么便宜、为什么 18 天后会消失，以及它和 Rollup、Plasma 这两代方案（两个名字后文都会解释）的关系。&lt;/p&gt;
     
     </summary>
@@ -83,7 +116,7 @@
     
     <summary type="html">
     
-      &lt;p&gt;上一篇&lt;a href=&quot;/blog/2025/07/06/web3-mev/&quot; title=&quot;Web3 的 Anti MEV：深入剖析“夹”与反制之道&quot;&gt;《Web3 的 Anti MEV：深入剖析“夹”与反制之道》&lt;/a&gt;模拟了一次三明治攻击：攻击者盯着 mempool（所有已发出、还没被打包上链的交易都先放在这里，内容人人可见），往里插抢跑交易，夹走 40 USDT（锚定美元的稳定币，约 1 USDT 兑 1 美元），运作细节那一篇讲过。整个过程矿工都看得见。那篇文章里的出块人，还叫矿工。&lt;/p&gt;
+      &lt;p&gt;上一篇&lt;a href=&quot;https://lucifer.ren/blog/2025/07/06/web3-mev/&quot; title=&quot;Web3 的 Anti MEV：深入剖析“夹”与反制之道&quot;&gt;《Web3 的 Anti MEV：深入剖析“夹”与反制之道》&lt;/a&gt;模拟了一次三明治攻击：攻击者盯着 mempool（所有已发出、还没被打包上链的交易都先放在这里，内容人人可见），往里插抢跑交易，夹走 40 USDT（锚定美元的稳定币，约 1 USDT 兑 1 美元），运作细节那一篇讲过。整个过程矿工都看得见。那篇文章里的出块人，还叫矿工。&lt;/p&gt;
 &lt;p&gt;问题是，2022 年 9 月以太坊合并（The Merge）转入 PoS（权益证明）之后，链上已经没有矿工了。出块不再靠算力竞争，改成先质押 32 ETH（以太坊网络自己的币），每 12 秒随机选一位验证者出块。于是有了两个问题：现在到底谁在排序交易？三明治赚走的 MEV，又被谁分走了？&lt;/p&gt;
 &lt;p&gt;答案：排序权被拆成了四个角色，Searcher 找机会、Builder 打包报价、Relay 中转担保、Validator 签字收钱，每 12 秒办一场拍卖，决定这个位置归谁。你常听说的 blob（让 L2 转账只要几分钱的那次升级，L2 是架在以太坊之上、替主网分担交易量的第二层网络）用的是同一个思路，都把稀缺资源交给拍卖，那部分是另一篇的内容，见文末相关阅读。&lt;/p&gt;
 &lt;p&gt;本文用一段可直接运行的 Python 模拟，把一场 MEV-Boost 拍卖的分账跑一遍。&lt;/p&gt;
@@ -112,7 +145,7 @@
     
     <summary type="html">
     
-      &lt;p&gt;大家好，我是 Lucifer。之前写 &lt;a href=&quot;/blog/2025/09/20/web3-depin/&quot; title=&quot;DePIN 觉醒&quot;&gt;DePIN&lt;/a&gt; 的时候带过一句”通过 DAO，你可以用 token 投票决定网络升级”（token 即代币：链上人人可持有的数字凭证，谁持有谁就能行使它捆绑的权利）。这句话背后是一种完整的组织形态：没有 CEO、没有董事会，金库（这个组织共用的资金池）里的钱却比很多上市公司还多。它就是 DAO，去中心化自治组织。&lt;/p&gt;
+      &lt;p&gt;大家好，我是 Lucifer。之前写 &lt;a href=&quot;https://lucifer.ren/blog/2025/09/20/web3-depin/&quot; title=&quot;DePIN 觉醒&quot;&gt;DePIN&lt;/a&gt; 的时候带过一句”通过 DAO，你可以用 token 投票决定网络升级”（token 即代币：链上人人可持有的数字凭证，谁持有谁就能行使它捆绑的权利）。这句话背后是一种完整的组织形态：没有 CEO、没有董事会，金库（这个组织共用的资金池）里的钱却比很多上市公司还多。它就是 DAO，去中心化自治组织。&lt;/p&gt;
 &lt;p&gt;2022 年 4 月，有人用闪电贷（同一笔交易里先借后还、还不上就整笔作废的链上借贷，下文细讲）借来约 10 亿美元的投票权，投完票、搬完金库、把币原样还回去，前后约 13 秒，净赚近亿美元。他利用代码漏洞了吗？没有。偷私钥（链上账户唯一的钥匙，谁拿到就能转走里面的钱）了吗？也没有。他走的是正规流程：提案、投票、执行，手续齐全。Beanstalk 金库里约 1.82 亿美元，就这么被合规地转走了。&lt;/p&gt;
 &lt;p&gt;这篇文章讲三件事：DAO 怎么运转，为什么能被一笔交易搬空，怎么防。关键过程用 Python 模拟，建议亲手跑一遍，看到攻击净利润那两个数字，才知道公示期值多少钱。&lt;/p&gt;
     
@@ -141,7 +174,7 @@
     <summary type="html">
     
       &lt;p&gt;先说一个很多人都遇到过的情况：钱包里躺着几百 USDC（一种和美元 1:1 锚定的链上代币），想转一点给朋友，界面却弹出”ETH 余额不足，无法支付 gas”。明明有钱，却连手续费都交不起。另一种情况更糟：抄助记词的那张纸丢了，没有”忘记密码”，没有客服，没有申诉入口，资产再也动不了。&lt;/p&gt;
-&lt;p&gt;这不怪钱包 App，怪以太坊账户模型。&lt;a href=&quot;/blog/2025/02/16/web3-wallet/&quot; title=&quot;Web3 的入口 - 区块链钱包&quot;&gt;《Web3 的入口 - 区块链钱包》&lt;/a&gt;里介绍过的私钥账户叫 EOA（Externally Owned Account，外部账户），规则由协议写死。账户抽象（Account Abstraction，AA）要做的事就一件：把账户从”一把私钥”换成一段可编程的合约（智能合约：部署在链上、规则由代码写死、被调用时自动执行的程序），怎么验身份、怎么付 gas、怎么执行，全由代码说了算。&lt;/p&gt;
+&lt;p&gt;这不怪钱包 App，怪以太坊账户模型。&lt;a href=&quot;https://lucifer.ren/blog/2025/02/16/web3-wallet/&quot; title=&quot;Web3 的入口 - 区块链钱包&quot;&gt;《Web3 的入口 - 区块链钱包》&lt;/a&gt;里介绍过的私钥账户叫 EOA（Externally Owned Account，外部账户），规则由协议写死。账户抽象（Account Abstraction，AA）要做的事就一件：把账户从”一把私钥”换成一段可编程的合约（智能合约：部署在链上、规则由代码写死、被调用时自动执行的程序），怎么验身份、怎么付 gas、怎么执行，全由代码说了算。&lt;/p&gt;
 &lt;p&gt;本文照例代码驱动：先用 Python 模拟 ERC-4337 里一个 UserOperation 从提交到结算的完整过程，再模拟社交恢复与 guardian 串通攻击，中间讲 EIP-7702。所有输出均为真实运行结果，纯标准库，复制即可跑。&lt;/p&gt;
     
     </summary>
@@ -168,7 +201,7 @@
     
     <summary type="html">
     
-      &lt;p&gt;&lt;a href=&quot;/blog/2025/03/01/web3-hacker-1/&quot; title=&quot;我是一个区块链黑客（第一篇）&quot;&gt;《我是一个区块链黑客（第一篇）》&lt;/a&gt;结尾的防范清单，最后一条写着”定期审计合约代码”，一句话打发了价值几十万美元的行业服务。聊 DeFi 保险的&lt;a href=&quot;/blog/2026/04/22/web3-defi-insurance/&quot; title=&quot;DeFi 保险：谁来保护你的链上资产？&quot;&gt;《DeFi 保险：谁来保护你的链上资产？》&lt;/a&gt;则把”审计次数”列进了协议风险评分表。&lt;/p&gt;
+      &lt;p&gt;&lt;a href=&quot;https://lucifer.ren/blog/2025/03/01/web3-hacker-1/&quot; title=&quot;我是一个区块链黑客（第一篇）&quot;&gt;《我是一个区块链黑客（第一篇）》&lt;/a&gt;结尾的防范清单，最后一条写着”定期审计合约代码”，一句话打发了价值几十万美元的行业服务。聊 DeFi 保险的&lt;a href=&quot;https://lucifer.ren/blog/2026/04/22/web3-defi-insurance/&quot; title=&quot;DeFi 保险：谁来保护你的链上资产？&quot;&gt;《DeFi 保险：谁来保护你的链上资产？》&lt;/a&gt;则把”审计次数”列进了协议风险评分表。&lt;/p&gt;
 &lt;p&gt;审计到底是什么？谁在审？报告怎么读？普通人能不能自己跑两下？本文回答这四个问题。&lt;/p&gt;
 &lt;p&gt;先说结论：审计不是保险单。Euler Finance 审过不止一轮，2023 年 3 月还是被闪电贷攻击卷走 1.97 亿美元（闪电贷是链上”借币、用完即还、无需抵押”的一笔交易内借贷；后来黑客退还了大部分）。原因不复杂：审计是时间盒（time-boxed）内的抽检，不是数学证明。几个工程师花一两周，对着几万行代码找毛病，找到的是他们能找到的，不是全部。&lt;/p&gt;
 &lt;p&gt;读不懂 Solidity（写智能合约用的编程语言）没关系，审计报告本来就不全是写给程序员的，普通用户才是最该会读它的人。看得懂代码更好，文末有个一百来行的玩具扫描器可以自己跑。&lt;/p&gt;
@@ -198,7 +231,7 @@
     <summary type="html">
     
       &lt;p&gt;买新币亏钱，项目方作恶的路数来来回回就三种：撤池跑路、慢慢卖币、只让买不让卖。识别它们不需要合约功底。发币的门槛极低：一段二三十行的 ERC-20 模板代码（ERC-20 是以太坊上发币的标准格式），改个名字就能上线，成本只有几美元的 Gas 费（链上执行交易的手续费）。门槛越低，骗子越多。&lt;/p&gt;
-&lt;p&gt;所以买之前花五分钟做五项检查：流动性、合约权限、卖出模拟、持仓分布、团队背景。每项说清楚查什么、怎么查，最后用三段 Python 代码（只用标准库）把能自动化的部分自动化。这五项挡不住所有骗局，更深的合约审查见&lt;a href=&quot;/blog/2026/11/10/web3-security-audit/&quot;&gt;《合约安全审计入门》&lt;/a&gt;。&lt;/p&gt;
+&lt;p&gt;所以买之前花五分钟做五项检查：流动性、合约权限、卖出模拟、持仓分布、团队背景。每项说清楚查什么、怎么查，最后用三段 Python 代码（只用标准库）把能自动化的部分自动化。这五项挡不住所有骗局，更深的合约审查见&lt;a href=&quot;https://lucifer.ren/blog/2026/11/10/web3-security-audit/&quot;&gt;《合约安全审计入门》&lt;/a&gt;。&lt;/p&gt;
     
     </summary>
     
@@ -226,7 +259,7 @@
     
       &lt;p&gt;大家好，我是 Lucifer。今天聊一个问题：回测报告里的夏普比率，到底是本事还是运气。两个词先解释：量化，就是用数据和固定规则、而不是拍脑袋来做买卖决策；回测，就是拿历史数据让策略跑一遍，看它过去会赚还是会亏。&lt;/p&gt;
 &lt;p&gt;Freqtrade（一款开源的加密货币量化交易软件，本文拿它当演示工具）回测跑完，会输出一堆指标：总收益、夏普比率、索提诺比率、卡玛比率、最大回撤。大多数人只看收益率那一行。稍微冷静一点的会看一眼 Sharpe 1.8，然后问：1.8 算高吗？&lt;/p&gt;
-&lt;p&gt;&lt;a href=&quot;/blog/2025/07/01/trading-system-demo/&quot; title=&quot;《小菜的交易系统》&quot;&gt;《小菜的交易系统》&lt;/a&gt;里说过，一套交易系统必须可量化：进场理由、出场条件、绩效都要量化。绩效要量化的不只是赚了多少，还有赚钱过程中承担了多大波动。这套指标叫风险调整后收益指标，本文用纯标准库 Python（random / statistics / math）把它们挨个算一遍，所有代码和数字都是真实运行的，最后回答 1.8 算不算高。&lt;/p&gt;
+&lt;p&gt;&lt;a href=&quot;https://lucifer.ren/blog/2025/07/01/trading-system-demo/&quot; title=&quot;《小菜的交易系统》&quot;&gt;《小菜的交易系统》&lt;/a&gt;里说过，一套交易系统必须可量化：进场理由、出场条件、绩效都要量化。绩效要量化的不只是赚了多少，还有赚钱过程中承担了多大波动。这套指标叫风险调整后收益指标，本文用纯标准库 Python（random / statistics / math）把它们挨个算一遍，所有代码和数字都是真实运行的，最后回答 1.8 算不算高。&lt;/p&gt;
     
     </summary>
     
@@ -254,7 +287,7 @@
     
     <summary type="html">
     
-      &lt;p&gt;前面两篇文章讲过怎么当 LP：&lt;a href=&quot;/blog/2025/03/28/web3-swap-staking/&quot; title=&quot;Web3 金融的基石 - Swap 和 Staking&quot;&gt;《Web3 金融的基石 - Swap 和 Staking》&lt;/a&gt; 用 &lt;code&gt;x·y=k&lt;/code&gt; 从零搭了个池子，&lt;a href=&quot;/blog/2025/12/31/web3-lp-2025/&quot; title=&quot;当下流动性池分析&quot;&gt;《当下流动性池分析》&lt;/a&gt; 盘点了各家池子的设计。看起来当 LP 就是躺着赚手续费。&lt;/p&gt;
+      &lt;p&gt;前面两篇文章讲过怎么当 LP：&lt;a href=&quot;https://lucifer.ren/blog/2025/03/28/web3-swap-staking/&quot; title=&quot;Web3 金融的基石 - Swap 和 Staking&quot;&gt;《Web3 金融的基石 - Swap 和 Staking》&lt;/a&gt; 用 &lt;code&gt;x·y=k&lt;/code&gt; 从零搭了个池子，&lt;a href=&quot;https://lucifer.ren/blog/2025/12/31/web3-lp-2025/&quot; title=&quot;当下流动性池分析&quot;&gt;《当下流动性池分析》&lt;/a&gt; 盘点了各家池子的设计。看起来当 LP 就是躺着赚手续费。&lt;/p&gt;
 &lt;p&gt;LP 指把自己的币存进流动性池子换手续费的人。这类池子属于 AMM（Automated Market Maker，自动做市商）：没有挂单的买卖双方，报价由公式自动生成的兑换程序。本文用 ETH（以太坊的币）和 USDT（一种 1:1 锚定美元的稳定币，价格几乎不动）举例，看懂全文只需要会乘除，再知道套利是什么：同一个东西在两个地方价格不同，从便宜的一边买、到贵的一边卖，赚差价。&lt;/p&gt;
 &lt;p&gt;当 LP 常会遇到这种情况：ETH 从 3000 涨到 6000，仓位总价值涨了，可比不上当初拿着币不动的人。少的那部分叫无常损失（Impermanent Loss，常缩写成 IL）。原因是 &lt;code&gt;x·y=k&lt;/code&gt; 这个定价规则让池子在价格上涨时自动卖出涨的币，价格下跌时自动买入跌的币。这篇文章把这笔账算清楚：亏多少，为什么叫”无常”，手续费什么时候填得平。&lt;/p&gt;
     
@@ -284,8 +317,8 @@
     
     <summary type="html">
     
-      &lt;p&gt;大家好，我是 Lucifer。之前写&lt;a href=&quot;/blog/2025/09/14/web3-corn-rwa/&quot; title=&quot;当 RWA 遇上幸福小区玉米&quot;&gt;RWA&lt;/a&gt;的时候提过一句预言机：链下世界的玉米价格、黄金报价，要靠预言机送进链上。当时一笔带过，这次讲清楚三个问题：价格从哪来、可不可信、会不会有人造假。&lt;/p&gt;
-&lt;p&gt;这事和钱直接相关。DeFi（去中心化金融：用代码替代银行、券商、交易所这些中间商的金融服务）里几乎所有要命的时刻，背后都是同一个问题：现在价格是多少。借贷协议靠价格算抵押品价值：借出去的钱要有抵押品垫着，价格跌到不够抵债时，协议会强制卖掉抵押品收回借款，这一步叫清算。稳定币（价格锚定美元的代币，比如后文反复出现的 USDC，1 枚约兑 1 美元）靠价格守锚定；&lt;a href=&quot;/blog/2026/05/12/web3-perpetual/&quot; title=&quot;永续合约：无到期日的杠杆交易是如何运作的&quot;&gt;永续合约&lt;/a&gt;（没有到期日的杠杆合约）靠价格结算资金费率，也就是多空双方定期互付、用来把合约价格拉回现货价的费用。价格被污染 10 分钟，几个亿的真金白银就会换主人：2022 年 Mango Markets 一夜之间被搬走约 1.14 亿美元，攻击者没黑一行合约代码，只是把”价格”这个数换掉了。&lt;/p&gt;
+      &lt;p&gt;大家好，我是 Lucifer。之前写&lt;a href=&quot;https://lucifer.ren/blog/2025/09/14/web3-corn-rwa/&quot; title=&quot;当 RWA 遇上幸福小区玉米&quot;&gt;RWA&lt;/a&gt;的时候提过一句预言机：链下世界的玉米价格、黄金报价，要靠预言机送进链上。当时一笔带过，这次讲清楚三个问题：价格从哪来、可不可信、会不会有人造假。&lt;/p&gt;
+&lt;p&gt;这事和钱直接相关。DeFi（去中心化金融：用代码替代银行、券商、交易所这些中间商的金融服务）里几乎所有要命的时刻，背后都是同一个问题：现在价格是多少。借贷协议靠价格算抵押品价值：借出去的钱要有抵押品垫着，价格跌到不够抵债时，协议会强制卖掉抵押品收回借款，这一步叫清算。稳定币（价格锚定美元的代币，比如后文反复出现的 USDC，1 枚约兑 1 美元）靠价格守锚定；&lt;a href=&quot;https://lucifer.ren/blog/2026/05/12/web3-perpetual/&quot; title=&quot;永续合约：无到期日的杠杆交易是如何运作的&quot;&gt;永续合约&lt;/a&gt;（没有到期日的杠杆合约）靠价格结算资金费率，也就是多空双方定期互付、用来把合约价格拉回现货价的费用。价格被污染 10 分钟，几个亿的真金白银就会换主人：2022 年 Mango Markets 一夜之间被搬走约 1.14 亿美元，攻击者没黑一行合约代码，只是把”价格”这个数换掉了。&lt;/p&gt;
 &lt;p&gt;这篇文章讲四件事：链上为什么读不到外面的价格、为什么不能随便抄个现货价、Chainlink 和 Pyth 各自怎么做、TWAP（Time-Weighted Average Price，时间加权平均价，取一段时间的均价）为什么难操纵，最后用两段 Python 模拟验证。&lt;/p&gt;
     
     </summary>
@@ -312,7 +345,7 @@
     
     <summary type="html">
     
-      &lt;p&gt;在 &lt;a href=&quot;/blog/2025/02/16/web3-wallet/&quot; title=&quot;Web3 的入口 - 区块链钱包&quot;&gt;《Web3 的入口 - 区块链钱包》&lt;/a&gt; 的结尾说过，钱包开发的细节要专门写一篇，这篇补上。&lt;/p&gt;
+      &lt;p&gt;在 &lt;a href=&quot;https://lucifer.ren/blog/2025/02/16/web3-wallet/&quot; title=&quot;Web3 的入口 - 区块链钱包&quot;&gt;《Web3 的入口 - 区块链钱包》&lt;/a&gt; 的结尾说过，钱包开发的细节要专门写一篇，这篇补上。&lt;/p&gt;
 &lt;p&gt;那篇文章留了三个没讲清楚的问题：私钥从哪来？助记词怎么变成私钥？地址怎么从公钥算出来？而且旧文的示例里把公钥直接当地址用（就是 &lt;code&gt;get_address()&lt;/code&gt; 里返回的那串 hex），真实的推导不是这样，本文补上。&lt;/p&gt;
 &lt;p&gt;全程的路线是：&lt;/p&gt;
 &lt;p&gt;熵 → 助记词 → 种子 → 派生路径 → 私钥 → 公钥 → 地址&lt;/p&gt;
@@ -342,7 +375,7 @@
     
     <summary type="html">
     
-      &lt;p&gt;在&lt;a href=&quot;/blog/2024/11/22/web3-zero-to-one/&quot; title=&quot;《从零开始构建区块链》&quot;&gt;《从零开始构建区块链》&lt;/a&gt;里，我们搓过一条玩具链：转账、挖矿、查余额，全程免费。真实链上不是这样：在以太坊上转 0.001 ETH 也要掏手续费；赶上牛市高峰，一次 DeFi 操作（去中心化金融，跑在链上的交易所、借贷这类应用，我在&lt;a href=&quot;/blog/2025/08/14/web3-defi/&quot; title=&quot;探索 DeFi 借贷与收益率交易的无限潜力&quot;&gt;《探索 DeFi 借贷与收益率交易的无限潜力》&lt;/a&gt;里写过）的 gas 费要几十美元；部署一段智能合约（长期存放在链上、人人可调用的程序，下文简称合约）更贵。&lt;/p&gt;
+      &lt;p&gt;在&lt;a href=&quot;https://lucifer.ren/blog/2024/11/22/web3-zero-to-one/&quot; title=&quot;《从零开始构建区块链》&quot;&gt;《从零开始构建区块链》&lt;/a&gt;里，我们搓过一条玩具链：转账、挖矿、查余额，全程免费。真实链上不是这样：在以太坊上转 0.001 ETH 也要掏手续费；赶上牛市高峰，一次 DeFi 操作（去中心化金融，跑在链上的交易所、借贷这类应用，我在&lt;a href=&quot;https://lucifer.ren/blog/2025/08/14/web3-defi/&quot; title=&quot;探索 DeFi 借贷与收益率交易的无限潜力&quot;&gt;《探索 DeFi 借贷与收益率交易的无限潜力》&lt;/a&gt;里写过）的 gas 费要几十美元；部署一段智能合约（长期存放在链上、人人可调用的程序，下文简称合约）更贵。&lt;/p&gt;
 &lt;p&gt;很多新手是被 gas 吓退的：为什么转个账还要钱？为什么贵的时候一笔要几十美元？这笔钱到底给了谁？为什么不干脆免费？&lt;/p&gt;
 &lt;p&gt;这篇文章把 gas 讲清楚：它是什么、怎么定价、EIP-1559（以太坊改进提案第 1559 号，一次改写了 gas 定价规则的全网升级，下文细讲）之后钱包里那三个数字（base fee、priority fee、max fee）是什么意思，以及为什么有一部分费用会被销毁。最后用 Python 把整个机制模拟一遍，所有输出都是真实运行结果。&lt;/p&gt;
     
@@ -558,39 +591,6 @@
       <category term="志愿者" scheme="https://lucifer.ren/blog/tags/%E5%BF%97%E6%84%BF%E8%80%85/"/>
     
       <category term="焦作" scheme="https://lucifer.ren/blog/tags/%E7%84%A6%E4%BD%9C/"/>
-    
-  </entry>
-  
-  <entry>
-    <title>蜡烛图技术分析</title>
-    <link href="https://lucifer.ren/blog/2026/10/01/japan-k-line/"/>
-    <id>https://lucifer.ren/blog/2026/10/01/japan-k-line/</id>
-    <published>2026-09-30T16:00:00.000Z</published>
-    <updated>2026-11-15T03:03:43.015Z</updated>
-    
-    <summary type="html">
-    
-      &lt;p&gt;本文主要介绍蜡烛图各种形态。&lt;/p&gt;
-&lt;p&gt;从趋势上来看大体上分为两种：反转形态和持续形态。&lt;br&gt;从 K 线数量上来看大体上分为四种：单一 K 线、两根 K 线、三根 K 线、一大堆 K 线。&lt;/p&gt;
-&lt;p&gt;所有形态都有一个共同前提：&lt;strong&gt;先有趋势，才有反转&lt;/strong&gt;。同样一组 K 线，出现在下跌趋势末尾是看涨反转信号，出现在横盘里可能什么都不是——所以对照下文识别形态时，永远先问自己”当前的趋势是什么”（趋势的量化判断可以结合均线，见文末相关阅读）。&lt;/p&gt;
-&lt;p&gt;熟练掌握这些 K 线，再结合一些其他技术分析（比如交易量， 均线，通道线，&lt;a href=&quot;/blog/2025/06/20/zen-k-line/&quot; title=&quot;缠论&quot;&gt;缠论&lt;/a&gt;等等），那么在技术分析的道路上你就已经走了很远了。&lt;/p&gt;
-    
-    </summary>
-    
-      <category term="理财" scheme="https://lucifer.ren/blog/categories/%E7%90%86%E8%B4%A2/"/>
-    
-      <category term="K线" scheme="https://lucifer.ren/blog/categories/%E7%90%86%E8%B4%A2/K%E7%BA%BF/"/>
-    
-      <category term="蜡烛图" scheme="https://lucifer.ren/blog/categories/%E7%90%86%E8%B4%A2/K%E7%BA%BF/%E8%9C%A1%E7%83%9B%E5%9B%BE/"/>
-    
-    
-      <category term="理财" scheme="https://lucifer.ren/blog/tags/%E7%90%86%E8%B4%A2/"/>
-    
-      <category term="股票" scheme="https://lucifer.ren/blog/tags/%E8%82%A1%E7%A5%A8/"/>
-    
-      <category term="K线" scheme="https://lucifer.ren/blog/tags/K%E7%BA%BF/"/>
-    
-      <category term="蜡烛图" scheme="https://lucifer.ren/blog/tags/%E8%9C%A1%E7%83%9B%E5%9B%BE/"/>
     
   </entry>
   
