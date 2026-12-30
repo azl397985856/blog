@@ -6,7 +6,7 @@
   <link href="/blog/atom.xml" rel="self"/>
   
   <link href="https://lucifer.ren/blog/"/>
-  <updated>2026-12-18T04:45:39.407Z</updated>
+  <updated>2026-12-30T06:31:32.851Z</updated>
   <id>https://lucifer.ren/blog/</id>
   
   <author>
@@ -15,6 +15,35 @@
   </author>
   
   <generator uri="http://hexo.io/">Hexo</generator>
+  
+  <entry>
+    <title>《查拉图斯特拉如是说》36 集视频笔记：重点与重复</title>
+    <link href="https://lucifer.ren/blog/2026/12/30/zarathustra-video-notes/"/>
+    <id>https://lucifer.ren/blog/2026/12/30/zarathustra-video-notes/</id>
+    <published>2026-12-29T16:00:00.000Z</published>
+    <updated>2026-12-30T06:31:32.851Z</updated>
+    
+    <summary type="html">
+    
+      &lt;p&gt;有一个逐章讲解《查拉图斯特拉如是说》的视频合集，36 集，从序言讲到第四部，最后一集是考订版的编后记。每集配一篇文稿，36 篇加起来约 25.6 万字，其中首尾的固定段落占了 38%：开头一段复述此前内容，结尾三四段是每集几乎一样的模板。&lt;/p&gt;
+&lt;p&gt;这篇是去重后的笔记。书本身的导读在另一篇（&lt;a href=&quot;https://lucifer.ren/blog/2026/10/29/zarathustra/&quot;&gt;《查拉图斯特拉如是说》导读：一本反福音书&lt;/a&gt;），这里不重复书的背景，只记视频讲了什么、它自带的几把尺子、哪里可以跳过。章题按视频的译法，和导读不一样的地方括号里给导读的叫法。&lt;/p&gt;
+    
+    </summary>
+    
+      <category term="哲学" scheme="https://lucifer.ren/blog/categories/%E5%93%B2%E5%AD%A6/"/>
+    
+      <category term="读书" scheme="https://lucifer.ren/blog/categories/%E5%93%B2%E5%AD%A6/%E8%AF%BB%E4%B9%A6/"/>
+    
+    
+      <category term="哲学" scheme="https://lucifer.ren/blog/tags/%E5%93%B2%E5%AD%A6/"/>
+    
+      <category term="读书" scheme="https://lucifer.ren/blog/tags/%E8%AF%BB%E4%B9%A6/"/>
+    
+      <category term="尼采" scheme="https://lucifer.ren/blog/tags/%E5%B0%BC%E9%87%87/"/>
+    
+      <category term="查拉图斯特拉" scheme="https://lucifer.ren/blog/tags/%E6%9F%A5%E6%8B%89%E5%9B%BE%E6%96%AF%E7%89%B9%E6%8B%89/"/>
+    
+  </entry>
   
   <entry>
     <title>BG Client：自己跑的以太坊节点，怎么替别人答请求？</title>
@@ -399,7 +428,7 @@
     <link href="https://lucifer.ren/blog/2026/10/29/zarathustra/"/>
     <id>https://lucifer.ren/blog/2026/10/29/zarathustra/</id>
     <published>2026-10-28T16:00:00.000Z</published>
-    <updated>2026-12-15T08:57:07.394Z</updated>
+    <updated>2026-12-30T06:32:03.248Z</updated>
     
     <summary type="html">
     
@@ -563,34 +592,6 @@
       <category term="自我提升" scheme="https://lucifer.ren/blog/tags/%E8%87%AA%E6%88%91%E6%8F%90%E5%8D%87/"/>
     
       <category term="年度目标" scheme="https://lucifer.ren/blog/tags/%E5%B9%B4%E5%BA%A6%E7%9B%AE%E6%A0%87/"/>
-    
-  </entry>
-  
-  <entry>
-    <title>在焦作做公益：一份本地参与指南</title>
-    <link href="https://lucifer.ren/blog/2026/10/26/volunteer-in-jiaozuo/"/>
-    <id>https://lucifer.ren/blog/2026/10/26/volunteer-in-jiaozuo/</id>
-    <published>2026-10-25T16:00:00.000Z</published>
-    <updated>2026-10-25T16:42:38.552Z</updated>
-    
-    <summary type="html">
-    
-      &lt;p&gt;想参加公益活动，坐标河南焦作，节奏定位是「周末随缘」：不绑死一个组织、不追时长指标，看到合适的活动就去。这篇把焦作本地的参与渠道按方向梳理了一遍（大部分渠道查证过），给同样想入门的焦作人一个起点。&lt;/p&gt;
-    
-    </summary>
-    
-      <category term="生活" scheme="https://lucifer.ren/blog/categories/%E7%94%9F%E6%B4%BB/"/>
-    
-      <category term="自我提升" scheme="https://lucifer.ren/blog/categories/%E7%94%9F%E6%B4%BB/%E8%87%AA%E6%88%91%E6%8F%90%E5%8D%87/"/>
-    
-    
-      <category term="学习路线" scheme="https://lucifer.ren/blog/tags/%E5%AD%A6%E4%B9%A0%E8%B7%AF%E7%BA%BF/"/>
-    
-      <category term="公益" scheme="https://lucifer.ren/blog/tags/%E5%85%AC%E7%9B%8A/"/>
-    
-      <category term="志愿者" scheme="https://lucifer.ren/blog/tags/%E5%BF%97%E6%84%BF%E8%80%85/"/>
-    
-      <category term="焦作" scheme="https://lucifer.ren/blog/tags/%E7%84%A6%E4%BD%9C/"/>
     
   </entry>
   
